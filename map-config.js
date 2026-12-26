@@ -1,0 +1,1 @@
+window.starlingMaps=null;

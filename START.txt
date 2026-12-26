@@ -1,0 +1,59 @@
+STARLING    /    The 84th Name    •    Chapter I    /    Playtest 1.6.2
+
+
+
+Extract the whole ZIP first. Open index.html in a desktop version of Edge or Chrome. Keep all files together. Click New journey. Click Continue or press E to advance the opening. In the lab, walk right toward the door. Ask your teacher for each new lesson's code. Dashes are optional.
+
+
+
+WASD / arrows move. Walk close to an object and press E or click it. A jade arrow points toward the next objective. The north gate is above you. Buildings to either side have optional requests. The six marks are optional. You choose Attack or Mercy once. A mistake costs a heart. Patrols will chase you.
+
+
+
+Esc opens your journal on the map and your bag during a question. Stars heal you and mark a checkpoint. Talk to Sela in the first passage. Review lessons at the stone. After stages 2, 5, 8 and 11 you can shop. Mandarin speech for longer lines depends on a Chinese voice installed on this device. English dialogue uses short tones.
+
+
+
+The game saves locally between events. Use Journal > Export before moving or renaming the folder or changing devices. Import from the title screen. Earlier prototype saves are not compatible.
+
+
+
+1.1 • Language display
+
+Use Pinyin in the top bar to show tone-marked readings below the characters.
+
+Use 繁體 ⇄ 简 / 简体 ⇄ 繁 to switch writing systems. The first label is the current setting.
+
+You can change either setting mid-question or inside the journal. Settings are stored in the current browser.
+
+To move progress from the previous edition, export a save in its journal and use Import save here.
+
+
+
+1.3 • Echoes
+
+Find a glowing field memory in each district. Finish it before meeting the keeper for a free shield.
+
+During combat, switch between shields and coins. Clean Hanzi answers, combos and counters break armor faster.
+
+No answer expires. The blue clock is a bonus window. Question counts stay the same.
+
+Use the 1.2 Journal to export, then import into 1.3. Start from a hall or a village if possible.
+
+
+1.4 • Expanded question decks, sentence tiles from lesson 1, and spaced selection. Encounter lengths unchanged.
+
+1.4.1 - Slightly more frequent random street encounters.
+
+1.5 • Behind the painted screen
+Esc > Echoes to change clothes and equip weapons. 5, 18 and 35 different correct cards without a charm unlock new weapons and spells. Pinyin is allowed. Click Cast after two correct answers. Enter the Veil from halls 3, 7 and 11 or later. Speak to the companion, choose a response, then use Return.
+Use the music buttons for a whole dialogue or one turn. Extract all folders before playing. Use the old Journal to export progress before importing. New mastery starts with your first distinct answer in 1.5.
+
+Six tracks per district. Next advances after checking the full original question, answer and explanation. Full view is for screenshots.
+
+1.6 / The radio on the stairs
+After the opening, use Esc > Pictures • Tiles • Bobo, or the Radio in each hall. Zoom enlarges art. Score 4/5 for a print. Replay cleared gates as memory duels. The radio offers one conversation at each gate, with two choices and a reward once. Choose two warm signals to unlock Bobo's emergency rescue. Your old chapter save works via the Journal import. Extract the entire folder before launching index.html.
+
+Choose Translation tiles in the Practice studio. Tap an assembled word to remove it, use Clear to start over, or listen to the sentence before checking. You can leave unused tiles. Scores for Pictures and Translation tiles are separate.
+
+1.6.2 • Fixed gate arrival and recovery of blocked street saves. Import your 1.6.1 progress from the title screen.
