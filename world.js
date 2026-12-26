@@ -70,6 +70,14 @@ function drawMap(){
  if(k==='spirit'){if(soul().room===1)sprite(299,2,x,y+Math.sin(tick*.09)*2,30);else walker({...a,k:soul().room===2?'alien':'friend'});continue}
  if(['arch','back','next','leave'].includes(k)){portal15(x,y);continue}
  if(k==='radio16'){box(x-10,y-13,20,13,'#b36d3f');box(x-8,y-11,16,7,'#142139');for(let i=0;i<6;i++)box(x-7+i*2,y-6,1,-2-Math.sin(tick*.12+i)*2,'#67ffe4');box(x+5,y-19,1,7,'#ffd78b');continue}
+ if(k==='milestone'){
+ oval(x,y,16,3,'#07132399')
+ box(x-12,y-30,24,29,'#111d34');box(x-10,y-29,20,26,'#759da1')
+ box(x-8,y-27,16,23,'#173846');box(x-12,y-31,24,3,'#e0bc73')
+ box(x-8,y-33,16,2,'#ffe7a4');box(x-3,y-35,6,3,'#7fffe0')
+ box(x-13,y-4,26,3,'#95b5af');box(x-15,y-2,30,3,'#39485c')
+ cx.save();cx.textAlign='center';cx.font='bold 8px sans-serif';cx.fillStyle='#ffe59b'
+ ;[...'里程碑'].forEach((c,i)=>cx.fillText(c,x,y-20+i*8));cx.restore();continue}
  if(k==='stone'){codex15(x,y);continue} if(k==='friend'&&S.l&&tales[S.l][1]==='Neri'){walker({...a,k:'alien'});continue}
  if(['tea','house','gate'].includes(k))roof(x,y,64,k!=='gate'||F().done)
  else if(k==='tree'){tree(x,y);continue}
@@ -83,7 +91,7 @@ function drawMap(){
  }
  for(let a of objects){if(a.k==='tree'||a.x<camX||a.x>camX+320||a.y<camY||a.y>camY+180)continue
  let focus=near?.k===a.k
- if(focus||a.goal||a.k.length>2||a.k[0]!=='w')txt(a.x,a.y-(['tea','house','gate'].includes(a.k)?48:a.k==='guard'?44:a.goal?38:35),(focus?'E • ':'')+a.title,focus?'#fff1a4':a.goal?'#8fffea':'#ffeac3')}
+ if(focus||a.goal||a.k.length>2||a.k[0]!=='w')txt(a.x,a.y-(['tea','house','gate'].includes(a.k)?48:a.k==='guard'?44:a.k==='milestone'?39:a.goal?38:35),(focus?'E • ':'')+a.title,focus?'#fff1a4':a.k==='milestone'?'#ffda80':a.goal?'#8fffea':'#ffeac3')}
  cx.restore()
  if(outside&&S.l===5){txt(160,31,F().second?'00:00':F().rewind?'23:59  AGAIN':'23:59','#ffcf7c');if(F().rewind&&flash>0)box(0,0,320,180,'#fff5ce55')}
  if(outside){box(0,0,320,180,['#1020470a','#32103b20','#08465419','#ff702016','#7ceaff29','#493a9124'][S.l%6])

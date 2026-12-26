@@ -14,7 +14,7 @@ function act(label,fn,cls=''){let i=buttons.push(fn)-1;return '<button class="'+
 
 document.addEventListener('click',e=>{let n=e.target.closest('[data-act]');if(n&&n.isConnected&&!n.disabled)buttons[n.dataset.act]?.()})
 
-function screen(s='',cls=''){hush15();ui.className=cls;ui.innerHTML=s;reading.mark(ui);ui.scrollTop=0;$('stage').className=mode==='fight'?'battle':'';if(mode!=='map')$('hud').innerHTML='';$('where').textContent=mode==='title'||!S?'':S.room==='lab'?'PROLOGUE':String(S.l+1).padStart(2,'0')+' / '+(villages[S.l]&&S.room==='village'?villages[S.l]:names[S.l]);$('bag').disabled=!['map','fight'].includes(mode)}
+function screen(s='',cls=''){$('release').hidden=mode!=='title';hush15();ui.className=cls;ui.innerHTML=s;reading.mark(ui);ui.scrollTop=0;$('stage').className=mode==='fight'?'battle':'';if(mode!=='map')$('hud').innerHTML='';$('where').textContent=mode==='title'||!S?'':S.room==='lab'?'PROLOGUE':String(S.l+1).padStart(2,'0')+' / '+(villages[S.l]&&S.room==='village'?villages[S.l]:names[S.l]);$('bag').disabled=!['map','fight'].includes(mode)}
 
 function close(){hush15();modal.close();keys.clear()}
 
@@ -131,7 +131,7 @@ function restore(data){if(data.v!=='Bell1'||!Number.isInteger(data.l)||!D.less[d
 
 function map(){clearTimeout(typing);mode='map';B=null;advance=null;moving=false;walkTarget=null;keys.clear();close();screen();music(S.l*4+{veil:6,road:4,tea:5,house:6,hall:7,village:58,lab:3}[S.room]);save();hud()}
 
-function goal(){let f=F();if(S.room==='veil')return secrets15[soul().room][1];return S.room==='lab'?'Open the outer door':S.room==='village'?'Supplies • Next gate':S.room==='hall'?'Star • Review • Exit':S.room!=='road'?'Explore • Exit south':f.done?'Enter the north gate':f.guard?'Meet '+R().name:f.route==null?'Inspect the north gate':!f.odd&&S.l!==5?'Find '+odd[S.l]:!f.first?path()[1]:!f.second?path()[2]:'Return to the gate'}
+function goal(){let f=F();if(S.room==='veil')return secrets15[soul().room][1];return S.room==='lab'?'Open the outer door':S.room==='village'?'Supplies • Next gate':S.room==='hall'?'Review • Milestone • Exit':S.room!=='road'?'Explore • Exit south':f.done?'Enter the north gate':f.guard?'Meet '+R().name:f.route==null?'Inspect the north gate':!f.odd&&S.l!==5?'Find '+odd[S.l]:!f.first?path()[1]:!f.second?path()[2]:'Return to the gate'}
 
 function hud(){$('hud').innerHTML='<span><i class=meter>'+('♥'.repeat(S.hp)+'♡'.repeat(6-S.hp))+'</i>　'+S.coin+' 文</span><span>'+esc(goal())+'</span>';let a=closest();$('status').textContent=a?'E　'+a.title:'Journal • Map & supplies'}
 
@@ -146,7 +146,7 @@ function nodes(){let a=[],f=F(),p=path(),add=(k,x,y,title,goal=false,r=10)=>a.pu
 
  }else if(S.room==='tea'||S.room==='house'){let tea=S.room==='tea';add('side',102,78,tea?R().a[1]:R().b[1]);add('chat',215,96,'Tea guest');add('exit',157,163,'Street');if(tea)add('seat',48,121,'Save a seat')}
 
- else{if(S.room==='hall'){add('radio16',195,154,'Radio');if(S.l>=2)add('arch',106,140,'Veil');add('star',67,117,'Star');add('stone',143,105,'Review');if(!S.l&&!S.sela)add('sela',209,127,'Sela');if(!f.extra&&[2,5,6,11].includes(S.l))add('pump',252,85,S.l===5?'Crack':'Signal',true)}
+ else{if(S.room==='hall'){add('milestone',245,149,'Milestone',false,11);add('radio16',195,154,'Radio');if(S.l>=2)add('arch',106,140,'Veil');add('star',67,117,'Star');add('stone',143,105,'Review');if(!S.l&&!S.sela)add('sela',209,127,'Sela');if(!f.extra&&[2,5,6,11].includes(S.l))add('pump',252,85,S.l===5?'Crack':'Signal',true)}
 
  else{add('store',74,112,'Shop');add('chat',158,96,'Residents');add('star',211,134,'Star')}
 
@@ -164,7 +164,7 @@ function blocked(x,y){if(S.room==='road'&&wall(x,y))return true;if(['hall','vill
 
  if(S.room==='lab'&&x<90&&y>66&&y<114)return true
 
- return nodes().some(a=>a.r>20?Math.abs(x-a.x)<a.r+3&&y>a.y-37&&y<a.y+5:Math.hypot(x-a.x,y-a.y)<a.r+2)}
+ return nodes().some(a=>a.k==='milestone'?false:a.r>20?Math.abs(x-a.x)<a.r+3&&y>a.y-37&&y<a.y+5:Math.hypot(x-a.x,y-a.y)<a.r+2)}
 
 function update(){if(mode!=='map'||modal.open||lock)return
 
@@ -274,6 +274,7 @@ function interact(a=closest()){if(!a||mode!=='map'||modal.open)return
 
  case 'star':S.checkpoint=[l,S.room,S.x,S.y];S.hp=6;save();snd('bond');if(l===5&&dream16())return;return talk([['Bobo','Full hearts. This is where I’ll find you if you fall.']])
 
+ case 'milestone':return milestone()
  case 'stone':return study()
 
  case 'sela':return talk([['Sela','I’m Sela. From Luojin. They took me off a ship and made me work in the engine room.'],['Luna','How did you get out?'],['Sela','Through a pipe. Don’t recommend it. No tools. No weapon. Teach me what you did with those words?'],['Luna','I started today.'],['Sela','Great. You remember what it’s like to know nothing.']],()=>fight('sela'),[300,1])
@@ -578,7 +579,7 @@ $('c').onclick=e=>{if(advance)return advance();if(mode!=='map')return
 
  let a=nodes().filter(a=>!['tree','guard','police'].includes(a.k)&&Math.abs(a.x-x)<Math.max(a.r,16)&&y>=a.y-52&&y<a.y+12).sort((a,b)=>dist(a,{x,y:y+12})-dist(b,{x,y:y+12}))[0]
 
- if(a&&dist(a)<Math.max(32,a.r+10))interact(a);else walkTarget=a||{x,y}}
+ if(a?.k==='milestone'||(a&&dist(a)<Math.max(32,a.r+10)))interact(a);else walkTarget=a||{x,y}}
 
 // Render language preferences without altering card values, answers or audio keys.
 
@@ -1564,6 +1565,32 @@ function sayTile16(v){question();say(v)}
  let i=0;while(i<words.length&&alts.some(a=>a.startsWith(words.slice(0,i+1).join(''))))i++
  return 'Check the phrase around tile '+(i+1)+'. '
  }
+
+const milestones=[
+["Meeting someone","Greet someone and ask their name.","你好！你叫什麼名字？","Hi! What’s your name?","Introduce yourself.","我叫陳心美。","My name is Chen Xinmei.","Answer with your own name."],
+["My family","Ask about family size.","你家有幾個人？","How many people are in your family?","Count people and name family members.","我家有三個人，爸爸、媽媽和我。","There are three people in my family — Dad, Mom and me.","Describe your own family."],
+["In the classroom","Ask how many classmates there are.","你們班有幾個同學？","How many students are in your class?","Use 兩 before 個 and 也 to say “also”.","我們班也有兩個女生。","Our class also has two girls.","Say that your class also has six boys."],
+["At breakfast","Ask what’s for breakfast.","今天早飯有什麼？","What’s for breakfast today?","Add another item with 還有.","有麵包，還有牛奶。","There’s bread and there’s also milk.","Offer fruit and juice instead."],
+["Seasons and feelings","Talk about a season you like.","我喜歡夏天。","I like summer.","Contrast ideas and describe how hot or cold it feels.","可是我覺得今天有一點熱。","But I think it’s a little hot today.","Say you like winter but today is too cold."],
+["Birthdays","Ask for a birthday by month and day.","你的生日是幾月幾號？","When is your birthday?","Give a date in month–day order.","我的生日是十一月二十八號。","My birthday is November 28.","Give your own birthday, then ask a friend."],
+["Drawing together","Ask what someone can draw.","你會畫雪人嗎？","Can you draw a snowman?","Invite someone to join you.","我們一起畫圖吧！","Let’s draw together!","Invite a friend to draw a big snowman."],
+["After class","Ask what happens after class.","你下課以後做什麼？","What do you do after class?","Describe a habit with 常常.","我下課以後常常聽音樂。","I often listen to music after class.","Describe your own after-class routine."],
+["Finding things","Ask where something is.","我的玩具在哪裡？","Where are my toys?","Locate several things with 都 and a position word.","你的玩具都在沙發下面。","Your toys are all under the sofa.","Say the toys are all on the table."],
+["Family photos","Ask who’s in a photo.","照片裡的人是誰？","Who’s in the photo?","Identify people by position.","左邊是爺爺，右邊是奶奶。","Grandpa is on the left and Grandma is on the right.","Switch their places and describe the photo again."],
+["Getting to school","Ask about everyday travel.","你平常怎麼去學校？","How do you usually get to school?","Describe a way of getting somewhere.","我平常騎自行車去學校。","I usually ride my bike to school.","Say you usually walk but want to take the school bus today."],
+["Making a phone call","Open a call and ask for someone politely.","喂，您好！請問陳太太在家嗎？","Hello! Is Mrs. Chen home?","Tell the listener your surname and your full name.","我姓李，我叫李大文。","My surname is Li. My name is Li Dawen.","Call a friend, introduce yourself and ask for Mrs. Chen."]
+]
+function milestone(){
+ const m=milestones[S.l]
+ const line=i=>'<section class="msCard"><b>'+m[i]+'</b><div class=row><span class="msExample">'+m[i+1]+'</span>'+act('♪ Listen',()=>say(m[i+1]),'slim jade')+'</div>'+m[i+2]+'</section>'
+ popup('<small>MILESTONE · '+String(S.l+1).padStart(2,'0')+' / 12</small><h2>里程碑 · '+m[0]+'</h2><strong>Now you can…</strong>'+line(1)+line(4)+'<b class=jade>Your turn</b><p>'+m[7]+'</p>'+act('Review words & grammar',study,'slim'))
+}
+function releaseNotes(){
+ popup('<small>STARLING · '+(DEV?'Developer':'Student')+'</small><h2>What’s new in v1.6.3</h2><section class=msCard><b>12 new milestones</b><p>Look for the gold lettering on the stone near each hall exit. Click it or walk up and press E. The original Review book is still there.</p></section><section class=msCard><b>Practise speaking</b><p>Each stone shows two things you can do in Mandarin. Listen to the examples, then try the speaking prompt in your own words. Use Review to revisit vocabulary and grammar.</p></section><section class=msCard><b>Check your edition</b><p>The title screen now shows your version and edition. Click the version to reopen these notes.</p></section><small>PREVIOUS · v1.6.2</small><p>Fixed blocked arrivals at gates and helped players move again after loading a stuck street save.</p>')
+}
+$('release').onclick=releaseNotes
+$('release').onkeydown=e=>e.stopPropagation()
+
  title();frame()
 
 
