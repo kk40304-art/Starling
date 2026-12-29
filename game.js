@@ -1,6 +1,6 @@
 'use strict'
 
-const DEV=false,slot='starling.bell8.'+(DEV?'test':'student'),ui=$('ui'),modal=$('modal'),names=['Rain Court','Lock Alley','Roll Call','The Extra Meal','Frost Bridge','One More Day','Paper Prison','Beat Nine','Lost Things','The Darkroom','Last Bus','Hold the Line'],villages={1:'River Market',4:'Hill Pharmacy',7:'Temple Fair',10:'Port Station'},species=['Lantern Eye','Bell Bat','Ink Wasp','Knot Shears','Scroll Crab','Seal Warden'],tribes=['Banyan','House','Desk','Stove','Glacier','Clock','Shadow','Drum','Vault','Negative','Rail','Relay'],types=['Words','Translation tiles','Word gap','Pictures','Reading','Grammar gap'],items=['Rice ball','Star fruit','Hot soup','Hint charm'],cost=[25,45,65,35],desc=['+1 heart','+2 hearts','+3 hearts','English clue'],odd=['Key Eater','Chain Rat','Absence Heron','Empty Bowl','Ice Wolf','Ten Locks','Folded Mantis','Cymbal Cicada','Drawer Spider','Blank Frame','Iron Boar','Broken Line'],buttons=[],keys=new Set()
+const DEV=false,slot='starling.bell8.'+(DEV?'test':'student'),ui=$('ui'),modal=$('modal'),names=['Rain Court','Lock Alley','Roll Call','The Extra Meal','Frost Bridge','One More Day','Paper Prison','Beat Nine','Lost Things','The Darkroom','Last Bus','Hold the Line'],villages={1:'River Market',4:'Hill Pharmacy',7:'Temple Fair',10:'Port Station'},species=['Lantern Eye','Bell Bat','Ink Wasp','Knot Shears','Scroll Crab','Seal Warden','Echo Finch','Reply Fox','Clock Mender'],tribes=['Banyan','House','Desk','Stove','Glacier','Clock','Shadow','Drum','Vault','Negative','Rail','Relay'],types=['Words','Translation tiles','Word gap','Pictures','Reading','Grammar gap','Listening','Dialogue','Meaning check'],items=['Rice ball','Star fruit','Hot soup','Hint charm'],cost=[25,45,65,35],desc=['+1 heart','+2 hearts','+3 hearts','English clue'],odd=['Key Eater','Chain Rat','Absence Heron','Empty Bowl','Ice Wolf','Ten Locks','Folded Mantis','Cymbal Cicada','Drawer Spider','Blank Frame','Iron Boar','Broken Line'],buttons=[],keys=new Set()
 
 let S,mode='title',B,film,start,moving=false,typing,progress,advance,lock=false,ctx,muted=false,voice=true,song=-1,note=0,beat=0,fx,press,walkTarget,fast=false,lastMove=0
 
@@ -14,7 +14,7 @@ function act(label,fn,cls=''){let i=buttons.push(fn)-1;return '<button class="'+
 
 document.addEventListener('click',e=>{let n=e.target.closest('[data-act]');if(n&&n.isConnected&&!n.disabled)buttons[n.dataset.act]?.()})
 
-function screen(s='',cls=''){$('release').hidden=mode!=='title';hush15();ui.className=cls;ui.innerHTML=s;reading.mark(ui);ui.scrollTop=0;$('stage').className=mode==='fight'?'battle':'';if(mode!=='map')$('hud').innerHTML='';$('where').textContent=mode==='title'||!S?'':S.room==='lab'?'PROLOGUE':String(S.l+1).padStart(2,'0')+' / '+(villages[S.l]&&S.room==='village'?villages[S.l]:names[S.l]);$('bag').disabled=!['map','fight'].includes(mode)}
+function screen(s='',cls=''){$('release').hidden=mode!=='title';hush15();ui.className=cls;ui.innerHTML=s;reading.mark(ui);ui.scrollTop=0;$('stage').className=mode==='fight'?'battle':'';if(mode!=='map')$('hud').innerHTML='';$('where').textContent=mode==='title'||!S?'':S.room==='lab'?'PROLOGUE':String(globalGate(S.l)).padStart(2,'0')+' / '+(villages[S.l]&&S.room==='village'?villages[S.l]:names[S.l]);$('bag').disabled=!['map','fight'].includes(mode)}
 
 function close(){hush15();modal.close();keys.clear()}
 
@@ -48,7 +48,7 @@ setInterval(()=>{if(!ctx||muted||song<0||performance.now()<beat)return
 
 function say(t){hush15();if(!voice||muted||!t||window.QA)return;let z=(t.match(/[一-鿿，。！？、]+/g)||[]).join('，');if(!z)return
 
- fx?.pause();window.speechSynthesis?.cancel();if(D.audio?.[z]){fx=new Audio('speech/'+D.audio[z]+'.wav');fx.play().catch(()=>{});return}if(window.speechSynthesis){let u=new SpeechSynthesisUtterance(z);u.lang='zh-TW';u.rate=.83;speechSynthesis.speak(u)}}
+ fx?.pause();window.speechSynthesis?.cancel();if(Market.sound[z]||D.audio?.[z]){fx=new Audio(Market.sound[z]?'market/'+Market.sound[z]+'.wav':'speech/'+D.audio[z]+'.wav');fx.play().catch(()=>{if(B?.q?.listen===t&&$('transcript'))$('transcript').parentElement.open=true});return}if(window.speechSynthesis){let u=new SpeechSynthesisUtterance(z);u.lang='zh-TW';u.rate=.83;speechSynthesis.speak(u)}}
 
 $('audio').onclick=()=>{muted=!muted;$('audio').textContent=muted?'♪ Muted':'♪ Sound';if(muted){window.speechSynthesis?.cancel();fx?.pause()}}
 
@@ -78,17 +78,17 @@ function talk(lines,end=map,image=null){
 
  step()}
 
-function title(){mode='title';B=null;advance=null;clearTimeout(typing);music(1);let stored;try{stored=localStorage.getItem(slot)}catch{}
+function title(){selectChapter(false);mode='title';B=null;advance=null;clearTimeout(typing);music(1);let stored;try{stored=localStorage.getItem(slot)}catch{}
 
- screen('<small>卷 一　 ✦　 BELL GATE VILLAGE</small><h1>Starling</h1><h3>THE 84TH NAME</h3>'+(stored?act('▶　Continue',()=>restore(JSON.parse(stored)),'gold'):'')+act('✦　New journey',()=>{if(stored&&!confirm('Replace the current autosave? Export it first to keep it.'))return;intro()},stored?'':'gold')+act('↥　Import save',()=>$('file').click()),'cover')}
+ screen('<small>星 語　 ✦　 CHAPTERS I + II</small><h1>Starling</h1><h3>THE 84TH NAME</h3>'+(stored?act('▶　Continue',()=>restore(JSON.parse(stored)),'gold'):'')+act('✦　New journey',()=>{if(stored&&!confirm('Replace the current autosave? Export it first to keep it.'))return;intro()},stored?'':'gold')+act('↥　Import save',()=>$('file').click())+act('Ⅱ　Market start',()=>beginMarket(false),'jade slim'),'cover')}
 
-function intro(){S=fresh();music(2)
+function intro(){selectChapter(false);S=fresh();music(2)
 
  talk([['Mom',"Hey, kiddo. Soup’s ready. Come straight home, okay?"],['Luna','Okay. One stop. A really short one.'],['Luna','Mr. Yao said to try it on a real person.'],['Luna','你好！'],['Cook','Hey! You remembered!'],['Neri','Wait. That one’s giving off a signal.'],['Control','Can you get close?'],['Neri','For once, yes.'],['Luna','Hey! My feet!','abduct'],['Cook','Grab my hand!'],['Luna','Mom!']],()=>{music(3);talk([['Luna','Where’s the noodle shop?'],['Neri','Somewhere below us.'],['Luna','How far below us?'],['Neri','You’ll need a telescope.'],['Luna','You kidnapped me.'],['Neri','Yes. I’m sorry. They sent me to find a Mandarin speaker.'],['Neri','We couldn’t get near the others. One lady called her kid in for dinner. We lost an engine.'],['Luna','I only know how to say hello.'],['Neri','How much damage could that do?'],['Luna','你好！'],['Bobo','Internal lock destroyed. Welcome to the Immortal Path Project.'],['Neri','Oh no. I caught Lesson One.'],['Luna','How do I get home?'],['Neri','I can’t get you there. Find Master Yao. Yes, your teacher. Get past the officers and take back all ten pieces of the route.'],['Luna','Then what?'],['Neri','Steal their ship. I’ve wanted to say that for years.']],map,[299,3])},'street')}
 
 function door(i){if(S.unlocked.includes(i))return enter(i)
 
- const ask=()=>{popup('<h2>Classroom gate　'+(i+1)+'</h2><p>Ask Master Yao for this lesson’s code.</p><form id=pass><input id=code placeholder="XXXX-XXXX-XXXX" autocomplete=off maxlength=30><button class=gold>Unlock</button></form><p id=err></p>');$('code').focus()
+ const ask=()=>{popup('<h2>Classroom gate　'+globalGate(i)+'</h2><p>Ask Master Yao for this lesson’s code.</p><form id=pass><input id=code placeholder="XXXX-XXXX-XXXX" autocomplete=off maxlength=30><button class=gold>Unlock</button></form><p id=err></p>');$('code').focus()
 
  $('pass').onsubmit=async e=>{e.preventDefault();let val=$('code').value.toUpperCase().replace(/[-\s]/g,''),id=D.less[i].id,o=D.locks[id],form=$('pass')
 
@@ -98,13 +98,13 @@ function door(i){if(S.unlocked.includes(i))return enter(i)
 
  if(!modal.open||form!==$('pass'))return
 
- if(hash!==o.digest){$('err').textContent='That code does not match lesson '+(i+1)+'.';return}
+ if(hash!==o.digest){$('err').textContent='That code does not match lesson '+globalGate(i)+'.';return}
 
  close();snd('unlock');S.unlocked.push(i);enter(i)}}
 
- if(!i&&!S.asked){S.asked=true;S.run=true;S.runAt=tick;talk([['Neri','Wait! You need a code! Ask Master Yao. He knows everything.'],['Luna','Even where you parked?'],['Neri','Almost everything.']],()=>{map();ask()})}else ask()}
+ if(!market&&!i&&!S.asked){S.asked=true;S.run=true;S.runAt=tick;talk([['Neri','Wait! You need a code! Ask Master Yao. He knows everything.'],['Luna','Even where you parked?'],['Neri','Almost everything.']],()=>{map();ask()})}else ask()}
 
-function enter(i){if(i===0&&!S.tutorial){talk([['Neri','See that camera? If I let you walk out, they’ll seal the whole village.'],['Bobo','Hit the beam or cancel it. A correct answer breaks one link. Mistakes cost one heart.'],['Neri','Make it look real. Please.']],()=>fight('demo'),[299,3]);return}
+function enter(i){if(market)return marketEnter(i);if(i===0&&!S.tutorial){talk([['Neri','See that camera? If I let you walk out, they’ll seal the whole village.'],['Bobo','Hit the beam or cancel it. A correct answer breaks one link. Mistakes cost one heart.'],['Neri','Make it look real. Please.']],()=>fight('demo'),[299,3]);return}
 
  S.l=i;S.shield=40;S.steps=0;F();travel('road',271,212)
 
@@ -127,7 +127,8 @@ function guardian(){return [302+Math.floor(S.l/4),S.l%4]}
 
 function travel(room,x=156,y=129){walkers.clear();Object.assign(S,{room,x,y,face:-1,flip:false});safeArrival();map()}
 
-function restore(data){if(data.v!=='Bell1'||!Number.isInteger(data.l)||!D.less[data.l]||!data.scenes||(!DEV&&data.simulated))return alert('Use a Chapter I save from this edition.');S=data;S.errors=S.errors.filter(e=>!String(e.v).includes('✦'));S.stats[5]??=0;if(S.hp<=0){S.hp=6;S.shield=40}if(S.finished)return ending();safeArrival();map()}
+function restore(data){if(data.v!=='Bell1'||!Number.isInteger(data.l)||!D.less[data.l]||!data.scenes||(!DEV&&data.simulated))return alert('Use a Starling Chapters I–II save from this edition.');S=data;selectChapter(S.chapter===2);prepareStats();if(market&&!S.layout23){S.layout23=true;for(let f of Object.values(S.scenes))if(f)for(let k of ['px','py','nx','ny','pway','gway','entry'])delete f[k]}if(market&&S.checkpoint?.[1]==='road'){let [l,r,x,y]=S.checkpoint;if(district[l]?.[14].some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h))S.checkpoint=[l,r,271,212]}
+ if(market&&S.room==='dock')return boarding();S.errors=S.errors.filter(e=>!e.card?.follow&&!String(e.v).includes('✦'));S.stats[5]??=0;if(S.hp<=0){S.hp=6;S.shield=40}if(S.finished)return ending();safeArrival();map()}
 
 function map(){clearTimeout(typing);mode='map';B=null;advance=null;moving=false;walkTarget=null;keys.clear();close();screen();music(S.l*4+{veil:6,road:4,tea:5,house:6,hall:7,village:58,lab:3}[S.room]);save();hud()}
 
@@ -144,9 +145,9 @@ function nodes(){let a=[],f=F(),p=path(),add=(k,x,y,title,goal=false,r=10)=>a.pu
 
  districtNodes(add,f,p)
 
- }else if(S.room==='tea'||S.room==='house'){let tea=S.room==='tea';add('side',102,78,tea?R().a[1]:R().b[1]);add('chat',215,96,'Tea guest');add('exit',157,163,'Street');if(tea)add('seat',48,121,'Save a seat')}
+ }else if(S.room==='tea'||S.room==='house'){let tea=S.room==='tea';add('side',102,78,tea?R().a[1]:R().b[1]);add('chat',215,96,'Tea guest');add('exit',157,163,'Street');if(tea)add('seat',48,121,'Save a seat');if(market)for(let j of (tea?[6,7]:[8]))if(!S.record[S.l+'w'+j])add('w'+j,j===7?252:65,151,types[j])}
 
- else{if(S.room==='hall'){add('milestone',245,149,'Milestone',false,11);add('radio16',195,154,'Radio');if(S.l>=2)add('arch',106,140,'Veil');add('star',67,117,'Star');add('stone',143,105,'Review');if(!S.l&&!S.sela)add('sela',209,127,'Sela');if(!f.extra&&[2,5,6,11].includes(S.l))add('pump',252,85,S.l===5?'Crack':'Signal',true)}
+ else{if(S.room==='hall'){add('post25',69,163,F().job25?'Post Office • Replay':'Post Office • +5',false,9);add('gallery21',111,164,'Pictures & Reading');add('milestone',245,149,'Milestone',false,11);add('radio16',195,154,'Radio');if(S.l>=2)add('arch',106,140,'Veil');add('star',67,117,'Star');add('stone',143,105,'Review');if(!market&&!S.l&&!S.sela)add('sela',209,127,'Sela');if(!f.extra&&(market?[2,5,8,11]:[2,5,6,11]).includes(S.l))add('pump',252,85,S.l===5?'Crack':'Signal',true)}
 
  else{add('store',74,112,'Shop');add('chat',158,96,'Residents');add('star',211,134,'Star')}
 
@@ -160,7 +161,7 @@ function closest(){return nodes().filter(a=>!['tree','police','guard'].includes(
 
 function blocked(x,y){if(S.room==='road'&&wall(x,y))return true;if(['hall','village','veil'].includes(S.room)&&y<83)return true; if(x<11||y<32||x>(S.room==='road'?532:309)||y>(S.room==='road'?301:171))return true
 
- if(['tea','house'].includes(S.room)&&x>119&&x<200&&y>71&&y<113)return true
+ if(market&&['tea','house'].includes(S.room)&&(x<19||x>300))return true;if(['tea','house'].includes(S.room)&&x>119&&x<200&&y>71&&y<113)return true
 
  if(S.room==='lab'&&x<90&&y>66&&y<114)return true
 
@@ -186,7 +187,7 @@ function update(){if(mode!=='map'||modal.open||lock)return
 
  let g=a.k==='guard',n=dist(a),p=g?'g':'p';if(!g&&n>61&&!f.chase)continue
 
- if(n<16){keys.clear();return talk([[g?R().name:'Patrol',g?(f.adjust?'Who will bring those people home?':path()[4]):'Stop. Your badge is speaking with somebody else’s voice.'],['Luna',g?path()[5]:'That’s what I came to fix.']],()=>fight(g?'guard':'patrol'),g?guardian():[300,0])}
+ if(n<16){keys.clear();return talk([[g?(market?marketKeeper():R().name):'Patrol',g?(f.adjust?'Who will bring those people home?':path()[4]):'Stop. Your badge is speaking with somebody else’s voice.'],['Luna',g?path()[5]:'That’s what I came to fix.']],()=>fight(g?'guard':'patrol'),g?guardian():[300,0])}
 
  if(!g)f.chase=true
 
@@ -206,7 +207,7 @@ function interact(a=closest()){if(!a||mode!=='map'||modal.open)return
 
  let k=a.k,f=F(),r=R(),l=S.l,p=path();keys.clear();walkTarget=null
 
- if(/^w\d/.test(k))return fight(k)
+ if(k==='post25')return board25();if(k==='errand23')return errand23();if(f.traps?.[k])return trap21(k);if(k==='gallery21')return go21();if(/^w\d/.test(k))return fight(k)
 
  switch(k){
 
@@ -225,12 +226,13 @@ function interact(a=closest()){if(!a||mode!=='map'||modal.open)return
  if(f.done)return travel('hall',46,144)
 
  if(f.guard)return
+ if(market)return marketGate()
 
- if(f.route==null){f.route=route();if(l===1&&f.route===2&&S.scenes[0]?.alive!==false)f.adjust=true;f.guardianId=r.name;save()
+ if(f.route==null){f.route=route();if(!market&&l===1&&f.route===2&&S.scenes[0]?.alive!==false)f.adjust=true;f.guardianId=r.name;save()
 
  let lines=!l?[['Pip','Wait! The key! Why do you two always forget the key?'],['Pip','Eighty-three names in the book. One scratched right through. Check that box by the square.']]:[['Bobo',r.intro],['Luna',path()[0]+'.']]
 
- if(l===1&&f.route===2&&S.scenes[0]?.alive!==false)f.adjust=true
+ if(!market&&l===1&&f.route===2&&S.scenes[0]?.alive!==false)f.adjust=true
 
  return talk(lines,()=>{map();if(!l)popup('<h2>'+path()[0]+'</h2>Follow the jade marker. The Key Eater is southwest of the gate.')})}
 
@@ -246,13 +248,13 @@ function interact(a=closest()){if(!a||mode!=='map'||modal.open)return
 
  return talk([['Bobo',goal()+'. Follow the green arrow.']])
 
- case 'friend':return companion()
+ case 'friend':return market?talk([['Bobo',F().done?F().endingShot:R().chat[0]],['Luna',F().done?R().hook:R().chat[1]]]):companion()
 
  case 'memory':return playSeal()
 
  case 'mark':return fight('odd')
 
- case 'one':case 'two':return puzzle(k)
+ case 'one':case 'two':return market?marketPuzzle(k):puzzle(k)
 
  case 'clue':{
 
@@ -260,9 +262,9 @@ function interact(a=closest()){if(!a||mode!=='map'||modal.open)return
 
  return popup('<h2>'+h+'</h2>'+act(h,()=>{close();f.bonus=true;S.bonds[['repair','forms','bus'][f.route]]=true;save();talk([['Bobo',['Keep the spring tight. One day he may have to move very fast.','Neri signed the transfer slip himself.','Varr sent the children down first. The school wasn’t empty.'][f.route]]])},'gold'))}
 
- case 'loot':f.loot=true;S.bag[1+l%2*2]++;save();snd('unlock');return talk([['Bobo',items[1+l%2*2]+' found. Esc opens your bag.']])
+ case 'loot':return loot21()
 
- case 'store':return detour16(l)
+ case 'store':return market?shop():detour16(l)
 
  case 'chat':return talk([['Tea guest',S.room==='village'?(f.alive?r.name+' came through here and ordered tea. Two cups.':'We left a cup out for '+r.name+'. It’s cold now.'):r.chat[0]],['Luna',r.chat[1]],['Tea guest',['They say Master Yao once sent an entire fleet home with one sentence. I’d settle for getting my teapot back.','That tower records a voice every time somebody answers. Don’t tell it who’s home.','A-Li used to save that seat for the last child off the bus.'][l%3]]])
 
@@ -272,7 +274,7 @@ function interact(a=closest()){if(!a||mode!=='map'||modal.open)return
 
  return talk([[s[1],s[0]],['Bobo',side[l][n==='a'?0:1]]],()=>{map();popup('<h2>'+s[1]+'</h2>'+s[0]+'<p>'+side[l][n==='a'?0:1]+'</p>'+act('Help • 2 cards',()=>{close();fight(n)},'gold'))})}
 
- case 'star':S.checkpoint=[l,S.room,S.x,S.y];S.hp=6;save();snd('bond');if(l===5&&dream16())return;return talk([['Bobo','Full hearts. This is where I’ll find you if you fall.']])
+ case 'star':S.checkpoint=[l,S.room,S.x,S.y];S.hp=6;save();snd('bond');if(!market&&l===5&&dream16())return;return talk([['Bobo','Full hearts. This is where I’ll find you if you fall.']])
 
  case 'milestone':return milestone()
  case 'stone':return study()
@@ -283,7 +285,7 @@ function interact(a=closest()){if(!a||mode!=='map'||modal.open)return
 
  case 'pump':return extra()
 
- case 'next':if(!f.extra&&[2,5,6,11].includes(l))return extra()
+ case 'next':if(!f.extra&&(market?[2,5,8,11]:[2,5,6,11]).includes(l))return extra()
 
  if(S.room==='hall'&&villages[l])return travel('village')
 
@@ -317,9 +319,9 @@ function puzzle(k){let f=F(),p=path(),i=k==='one'?1:2
 
  }
 
- popup('<h2>'+p[0]+'</h2><p>'+p[1]+' → '+p[2]+'</p><p>'+clue+'</p><div class=row>'+mix(order).map(v=>act(v,()=>{if(v!==target){snd('wrong');return}close();snd('unlock');f[i===1?'first':'second']=true;f.evidence=p[i];if(S.l===10&&f.route===0&&i===2)S.bonds.consent=true;save();beatScene(i)})).join('')+'</div>')}
+ popup('<h2>'+p[0]+'</h2><p>'+p[1]+' → '+p[2]+'</p><p>'+clue+'</p><div class=row>'+mix(order).map(v=>act(v,()=>{if(v!==target)return trap21(k);close();snd('unlock');f[i===1?'first':'second']=true;f.evidence=p[i];if(S.l===10&&f.route===0&&i===2)S.bonds.consent=true;save();beatScene(i)})).join('')+'</div>')}
 
-function extra(){let l=S.l,f=F()
+function extra(){if(market)return extra2();let l=S.l,f=F()
 
  if(f.extra)return
 
@@ -332,11 +334,11 @@ function extra(){let l=S.l,f=F()
  if(l===11&&S.scenes[10]?.alive&&f.alive&&S.bonds.flowers)lines.unshift(['Ting','Will you make one more trip? This time I’m asking.'],['Wheel','Ask the passengers first.'])
 
  if(l!==5&&Object.values(S.record).includes('spared')&&Object.keys(S.record).some(k=>k.includes('w')&&S.record[k]==='spared'))lines.unshift(['Bobo','See that little light on your sleeve? Someone you spared followed us here.'])
- snd('impact');talk(lines,()=>fight(l===5?'tide':'varr'),l===5?[306,1]:[308,l===2?0:l===6?1:2])}
+ snd('impact');talk(lines,()=>fight(l===5?'tide':'varr'),l===5?[306,1]:[308,l===2?0:l===(market?8:6)?1:2])}
 
-function ending(){S.finished=true;S.passed=12;save();mode='film';film=297;start=tick;music(55)
+function ending(){if(market)return marketEnding();S.finished=true;S.passed=12;save();mode='film';film=297;start=tick;music(55)
 
- screen('<small>CHAPTER I　 /　 12 OF 12</small><h2>The first call home</h2><p>'+['The village sings on an open line.','Ten seconds on a real line. Enough to tell Mom you’re safe.','The last shelter goes silent.'][F().route??1]+' One of ten coordinates recovered. Pip holds out a ticket in your name. It was used yesterday.</p><div class=row>'+act('Export for Chapter II',download,'gold')+act('Return to the hall',()=>{S.finished=false;travel('hall')})+act('Title',title)+'</div>')}
+ screen('<small>CHAPTER I　 /　 12 OF 12</small><h2>The first call home</h2><p>'+['The village sings on an open line.','Ten seconds on a real line. Enough to tell Mom you’re safe.','The last shelter goes silent.'][F().route??1]+' One of ten coordinates recovered. Pip holds out a ticket in your name. It was used yesterday.</p><div class=row>'+act('Board for Chapter II',()=>beginMarket(true),'gold')+act('Export save',download)+act('Return to the hall',()=>{S.finished=false;travel('hall')})+act('Title',title)+'</div>')}
 
 function drawCard(id,t){
  const pool=id==='tide'?D.tide.filter(q=>q.type===t):D.Q[S.l].filter(q=>q.pool===id&&(t==null||q.type===t))
@@ -370,27 +372,32 @@ function drawCard(id,t){
 
 function fight(id){advance=null;advance=null;
 
- let l=S.l,w=id.startsWith('w'),g=id==='guard',v=id==='varr',t=id==='tide',s=id==='sela',memory=id.startsWith('memory')?Number(id.slice(6)):null,builder=id==='builder',gallery=builder||id==='gallery',mini=memory!==null||gallery||['a','b','review'].includes(id),r=R()
+ let l=S.l,w=id.startsWith('w'),g=id==='guard',v=id==='varr',t=id==='tide',s=id==='sela',memory=id.startsWith('memory')?Number(id.slice(6)):null,builder=id==='builder',gallery=builder||id==='gallery'||id==='reader'||id==='focus23',mini=memory!==null||gallery||['a','b','review'].includes(id),r=R()
 
- let n=gallery?5:w?5:g?(l%3===2?12:10):v?({2:6,6:10,11:18}[l]):t?10:s||id==='demo'||mini?2:id==='patrol'?7:l===1?6:5
+ let n=gallery?5:w?5:g?(l%3===2?12:10):v?({2:6,6:10,8:10,11:18}[l]):t?10:s||id==='demo'||mini?2:id==='patrol'?7:l===1?6:5
 
- B={id,w,g,v,t,s,mini,builder,gallery,memory,used16:[],families:[],total:n,left:n,err:[],good:0,turn:0,art:builder?[309,1]:gallery?[309,3]:memory!=null?(S.scenes[memory]?.alive?[302+Math.floor(memory/4),memory%4]:[300,3]):w?[309,+id[1]]:g?guardian():v?[308,l===2?0:l===6?1:2]:t?[306,1]:id==='odd'?[305+Math.floor(l/4),l%4]:s?[300,1]:id==='demo'?[299,3]:mini?[300,3]:[300,0],name:builder?'Translation tiles':gallery?'Picture studio':memory!=null?names[memory]+' • Memory':w?tribes[l]+' '+species[+id[1]]:g?r.name:v?'Varr • '+({2:'Black Iron',6:'Blue Wings',11:'Golden Wheel'}[l]):t?'Ten Locks':s?'Sela':id==='odd'?odd[l]:id==='demo'?'Camera relay':mini?'Practice':'Patrol',deck:mix([0,1,2,3,4,5])}
+ B={id,w,g,v,t,s,mini,builder,gallery,memory,used16:[],families:[],total:n,left:n,err:[],good:0,turn:0,art:builder?[309,1]:gallery?[309,3]:memory!=null?(S.scenes[memory]?.alive?[302+Math.floor(memory/4),memory%4]:[300,3]):w?[309,+id[1]]:g?guardian():v?[308,l===2?0:l===(market?8:6)?1:2]:t?[306,1]:id==='odd'?[305+Math.floor(l/4),l%4]:s?[300,1]:id==='demo'?[299,3]:mini?[300,3]:[300,0],name:builder?'Translation tiles':gallery?'Picture studio':memory!=null?names[memory]+' • Memory':w?tribes[l]+' '+species[+id[1]]:g?r.name:v?'Varr • '+({2:'Black Iron',6:'Blue Wings',11:'Golden Wheel'}[l]):t?'Ten Locks':s?'Sela':id==='odd'?odd[l]:id==='demo'?'Camera relay':mini?'Practice':'Patrol',deck:mix([0,1,2,3,4,5])}
 
+ if(market){if(v||t)B.name=boss2();if(g)B.name=l===11?'Vault seal':marketKeeper();B.deck=mix([0,1,2,3,4,5,6,7,8])}
+ if(id==='focus23')B.name='Word review';if(id==='reader')B.name='Reading room'
+ if(market&&w){let a=index21(id);B.name=breeds21[a>=24?a-12:a]+' · '+types[+id[1]]}
+ if(market&&id==='patrol')B.name='Rail Centipede'
+ if(id==='mimic'){B.name='Vaultjaw • Chest mimic';B.left=B.total=n=3;B.deck=mix([0,2,3])}
  mode='fight';keys.clear();moving=false;walkTarget=null;anim='rise';flash=23;music(g?80+l:v?94+l:t?93:w?60+Number(id[1]):mini?10:73);snd('wild-entry')
 
- if(t||mini)return choose(true)
+ if(t||mini||market&&g&&l===11)return choose(true)
 
- screen('<small>'+B.name+'　 /　 '+n+' links</small><h2>'+(s?'Teach me?':w?types[+id[1]]+' • Choose your approach.':'Choose once for this encounter.')+'</h2>'+lessonRule()+'<div class=row>'+(s?act('Teach',()=>choose(true),'gold')+act('Let her go',()=>{S.sela='free';map()}):act('⚔　Attack',()=>choose(false),'red')+act('✦　Mercy',()=>choose(true),'jade'))+(w?act('Retreat • 50%',()=>{if(Math.random()<.5){S.shield=36;map()}else{S.hp--;if(S.hp<=0)return death();talk([['Bobo','Blocked! You lost one heart.']],()=>fight(id))}}):'')+'</div><p>'+(s?'Two cards. No combat.':id==='demo'||(v&&l!==11)?'The target will disengage. No kill recorded.':'Attack kills. Mercy releases. Both require correct answers.')+'</p>')}
+ screen('<small>'+B.name+'　 /　 '+n+' links</small><h2>'+(id==='mimic'?'Break the trap • 3 correct answers':s?'Teach me?':w?types[+id[1]]+' • Choose your approach.':'Choose once for this encounter.')+'</h2>'+lessonRule()+'<div class=row>'+(s?act('Teach',()=>choose(true),'gold')+act('Let her go',()=>{S.sela='free';map()}):act('⚔　Attack',()=>choose(false),'red')+act('✦　Mercy',()=>choose(true),'jade'))+(w?act('Retreat • 50%',()=>{if(Math.random()<.5){S.shield=36;map()}else{S.hp--;if(S.hp<=0)return death();talk([['Bobo','Blocked! You lost one heart.']],()=>fight(id))}}):'')+'</div><p>'+(id==='mimic'?'Both choices disarm the trap. Your route stays the same.':s?'Two cards. No combat.':id==='demo'||(v&&l!==11)?'The target will disengage. No kill recorded.':'Attack kills. Mercy releases. Both require correct answers.')+'</p>')}
 
 function choose(mercy){B.mercy=mercy;ask()}
 
 function ask(){advance=null;advance=null;
 
- let b=B,j=b.turn++,i=b.id,t=b.deck[j%6],q
+ let b=B,j=b.turn++,i=b.id,t=b.deck[j%b.deck.length],q
 
  if(i==='sela'||i==='demo')q=i==='sela'?[{type:1,h:'Show Sela how to introduce herself as Chen Xinmei.',prompt:'',options:['我叫陳心美','他叫陳心美','陳心美你好'],accepted:['我叫陳心美'],explanation:'Use 我叫 before your own name.'},{type:4,h:'Who is he?',prompt:'我叫陳心美。他叫李大文。',options:['李大文','陳心美','林東明'],accepted:['李大文'],explanation:'他叫 introduces the other person.'}][j]:D.Q[0].find(z=>z.type===(j?4:0)&&z.pool==='field')
 
- else if(b.gallery||b.memory!=null)q=select16(b,j);else if(b.mini)q=drawCard(i==='review'?'field':'mini',i==='review'?t:null)
+ else if(i==='focus23')q=focus23(b);else if(b.gallery||b.memory!=null)q=select16(b,j);else if(b.mini)q=drawCard(i==='review'?'field':'mini',i==='review'?t:null)
 
  else if(b.t)q=drawCard('tide',j%2?2:4)
 
@@ -398,7 +405,7 @@ function ask(){advance=null;advance=null;
 
  else q=drawCard(j%2||!D.Q[S.l].some(q=>q.type===t&&q.pool==='elite')?'field':'elite',t)
 
- if(challenge(b))q=lesson16(b,j,q);b.undone=false;Object.assign(b,{q,options:q.picture&&q.options.slice().sort().join('')==='ABC'?['A','B','C']:mix(q.options),tiles:[],hint:false,used:false,submitted:false});rhythm(b);save();question()}
+ if(challenge(b)){q=lesson16(b,j,q);if(market)q=spiral2(b,j,q)}q=pick21(b,q,j);b.undone=false;Object.assign(b,{q,options:q.panels?q.options.slice():q.picture&&q.options.slice().sort().join('')==='ABC'?['A','B','C']:mix(q.options),tiles:[],hint:false,used:false,submitted:false});rhythm(b);save();question();if(q.listen&&voice&&!muted)play21(q)}
 
 
 let fold15=-500,voiceRun15=0
@@ -419,7 +426,12 @@ function voices15(lines){
  next(0)
 }
 function promptHTML(q){
- let text='<div class=row><strong>'+esc(q.h)+'</strong>'+((!q.picture||q.kind==='match')&&!q.tile&&q.prompt&&!q.prompt.includes('_')?act(q.turns?'♪ All':'♪',()=>q.turns?voices15(q.turns):say(q.prompt),'slim'):'')+'</div>'
+ if(q.parts)return reading21(q)
+ if(q.panels)return promptHTML({...q,panels:null,picture:false})+panels21(q)+(q.story23?help23(q):'')
+
+ if(q.listen)return '<div class=q>'+guide25(q)+'</div>'+act('♪ Play Mandarin',()=>{muted=false;voice=true;$('audio').textContent='♪ Sound';play21(q)},'jade')+'<details class=transcript23><summary>Show transcript</summary><div class=q '+(B?.q?.id===q.id&&!modal.open?'id=transcript':'')+'>'+esc(q.clips?.join(' ')||q.listen)+'</div></details>'
+ 
+ let text='<div class=row><div>'+guide25(q)+'</div>'+((!q.picture||q.kind==='match')&&!q.tile&&q.prompt&&!q.prompt.includes('_')?act(q.turns?'♪ All':'♪',()=>q.turns?voices15(q.turns):say(q.prompt),'slim'):'')+'</div>'
  if(q.turns)return text+q.turns.map(a=>'<div id="line'+a[2]+'" class="line15 q">'+act('♪ '+(a[0]||'Narrator'),()=>voices15([a]),'slim')+'<span>'+esc(a[1])+'</span></div>').join('')
  return photo16(q)+(q.picture&&!modal.open?'<div class=row>'+act('Zoom',()=>zoom16(q),'slim')+text+'</div>':text)+'<div class=q>'+esc(q.prompt)+'</div>'
 }
@@ -428,13 +440,13 @@ function question(){let b=B,q=b.q,ts=b.tiles
 
  let top='<div class=mapbar><small>'+b.name+' • '+types[q.type]+'</small><b>'+ (b.t?'Locks':b.mini||b.s?'Cards':b.mercy?'Resolve':'HP')+' '+b.left+'/'+b.total+'</b><span class=meter>'+('♥'.repeat(S.hp)+'♡'.repeat(6-S.hp))+'</span>'+act('Bag',()=>journal(),'slim')+'</div>'
 
- screen(top+stance(b)+(b.ally&&b.turn===1?'<small>'+b.ally+' remembers your mercy • +1 shield</small>':'')+move16(b)+promptHTML(q)+(q.tile?'<div class=row><span class=q>'+ts.map((j,k)=>act(esc(b.options[j]),()=>{b.undone=true;ts.splice(k,1);question()},'slim jade')).join(' ')+'＿</span>'+act('Undo',()=>{b.undone=true;ts.pop();question()},'slim')+act('Clear',()=>{b.undone=true;ts.length=0;question()},'slim')+act('♪',()=>say(ts.map(j=>b.options[j]).join('')),'slim')+act('Check',()=>answer(ts.map(j=>b.options[j]).join('')),'gold slim')+'</div>':'')+'<div class=opts>'+b.options.map((v,j)=>ts.includes(j)?'<button disabled>—</button>':act((j+1)+'　'+esc(v),()=>q.tile?(ts.push(j),sayTile16(v)):answer(v),q.picture?'pic':'')).join('')+'</div>'+(b.hint?'<p>'+clue()+'</p>':'')+(b.mini?act('Leave practice',map,'slim'):''),b.blur16?'sealed16':'')
+ screen(top+stance(b)+(b.ally&&b.turn===1?'<small>'+b.ally+' remembers your mercy • +1 shield</small>':'')+move16(b)+promptHTML(q)+(q.tile?'<div class=row><span class=q>'+ts.map((j,k)=>act(esc(b.options[j]),()=>{b.undone=true;ts.splice(k,1);question()},'slim jade')).join(' ')+'＿</span>'+act('Undo',()=>{b.undone=true;ts.pop();question()},'slim')+act('Clear',()=>{b.undone=true;ts.length=0;question()},'slim')+act('♪',()=>say(ts.map(j=>b.options[j]).join('')),'slim')+act('Check',()=>answer(ts.map(j=>b.options[j]).join('')),'gold slim')+'</div>':'')+'<div class=opts>'+b.options.map((v,j)=>ts.includes(j)?'<button disabled>—</button>':act((j+1)+'　'+match231(q,v),()=>q.tile?(ts.push(j),sayTile16(v)):answer(v),q.picture?'pic':'')).join('')+'</div>'+(b.hint?'<p>'+clue()+'</p>':'')+(b.mini?act('Leave practice',map,'slim'):''),b.blur16?'sealed16':'')
 
 }
 
 function answer(v){
 
- let b=B,q=b.q;if(b.submitted)return;b.submitted=true
+ let b=B,q=b.q;if(b.submitted)return;if(ui.querySelector('details.help23[open], details.transcript23[open]')&&!window.QA)b.hint=true;b.submitted=true;record21(b,q,q.accepted.includes(v))
 
  let ok=q.accepted.includes(v),r=R(),j=b.total-b.left
 
@@ -442,21 +454,22 @@ function answer(v){
 
  if(ok){b.good++;if(!b.hint)S.stats[q.type]++;snd(b.mercy?'correct':'slash');anim=b.mercy?'heal':'hit'}
 
- else{if(!b.mini&&!b.s&&!b.rh?.block)S.hp--;let e={id:q.id,v,why:q.explanation,card:q.id?null:q};b.err.unshift(e);S.errors.unshift(e);S.errors=S.errors.slice(0,80);snd('hurt');anim='hurt'}
+ else{if(!b.mini&&!b.s&&!b.rh?.block)S.hp--;let e={id:q.id,v,why:q.explanation,card:!q.id?q:null};b.err.unshift(e);S.errors.unshift(e);S.errors=S.errors.slice(0,80);snd('hurt');anim='hurt'}
 
  flash=23
 
- let s=()=>{if(S.hp<=0)return death();if(!b.left)return resolve()
+ let s=()=>{if(market&&b.t&&!b.left&&b.good<7&&S.hp>0){return screen('<h2>'+b.good+' / 10 · The knots held.</h2><p>Seven correct answers unlock midnight. Review the clues, then try again.</p>'+errorLog(b.err)+act('Back to the hall',map,'gold'))}if(S.hp<=0)return death();if(!b.left)return resolve()
 
- if(ok&&b.v&&S.l===11&&[6,12].includes(b.left)){b.art=[308,b.left===12?1:2];music(110+b.left);return talk([['Varr',b.left===12?'Cut the line. No more borrowed voices.':'That bowl. The last time we tried to take Earth, they invited us to dinner.']],ask)}
+ if(market&&ok&&b.v&&S.l===11&&[6,12].includes(b.left)){b.art=[308,b.left===12?1:2];return talk([[boss2(),(loneChild()?['A tooth falls out. A second hand grows in its place.','I remember the day you stole from me.']:F().route===0?['She knows how he takes his soup.','The old kitchen clock starts again.']:['The till spits out a year of false receipts.','One last minute. What would you say?'])[b.left===12?0:1]]],ask)}
+ if(!market&&ok&&b.v&&S.l===11&&[6,12].includes(b.left)){b.art=[308,b.left===12?1:2];music(110+b.left);return talk([['Varr',b.left===12?'Cut the line. No more borrowed voices.':'That bowl. The last time we tried to take Earth, they invited us to dinner.']],ask)}
 
- if(ok&&!b.half&&b.left===Math.floor(b.total/2)&&(b.g||b.v||b.t)){b.half=true;return talk([[b.name,b.g?r.half:b.t?'It remembers every voice from the last six gates.':S.l===2?'Who taught you that?':S.l===6?'Why would your mother repeat herself?':'Whose voice did you expect?']],ask)}
+ if(ok&&!b.half&&b.left===Math.floor(b.total/2)&&(b.g||b.v||b.t)){b.half=true;return talk([[b.name,market?(b.g?(loneChild()?'Every stolen minute has a voice.':r.half):b.t?'Midnight is trying to escape.':boss2()+' • The clock is running backwards.') :b.g?r.half:b.t?'It remembers every voice from the last six gates.':S.l===2?'Who taught you that?':S.l===6?'Why would your mother repeat herself?':'Whose voice did you expect?']],ask)}
 
  ask()}
 
  let correct=ok?v:q.accepted[0]
 
- review15(b,v,ok,report,s);advance=()=>{advance=null;s()};if(q.turns)say(correct);else if(q.tile)say(correct);else if(q.audioAfter)say(q.audioAfter);else if(!q.picture)say(correct)}
+ review15(b,v,ok,report,s);advance=()=>{advance=null;s()};if(q.clips)play21(q);else if(q.turns)say(correct);else if(q.tile)say(correct);else if(q.audioAfter)say(q.audioAfter);else if(!q.picture)say(correct)}
 
 
 
@@ -464,6 +477,9 @@ function resolve(){let b=B,f=F(),l=S.l,id=b.id,r=R(),m=b.mercy
 
  advance=null
 
+ if(id==='mimic'){delete f.traps[b.source];save();if(b.source==='loot')return give21();return talk([['Bobo','The trap is gone. Try the lock again.']],map)}
+ if(id==='focus23'){save();return screen('<h2>Word review • '+b.good+' / 5</h2>'+errorLog(b.err)+act('Continue',map,'gold'))}
+ if(id==='reader'){save();return screen('<h2>Reading • '+b.good+' / 5</h2>'+errorLog(b.err)+act('Continue',map,'gold')+act('Try again',()=>fight('reader')))}
  if(b.gallery||b.memory!=null)return finish16(b);if(b.s){S.sela='taught';S.bag[1]+=b.good;if(!b.good){S.hp--;snd('punch')}
 
  save();return talk([['Sela',['How did you survive this far? Are you kidding me?  −1 ♥','That didn’t help much, but thanks anyway.  +1 fruit','Thank you. You saved me!  +2 fruit'][b.good]]],()=>S.hp>0?map():death())}
@@ -478,26 +494,26 @@ function resolve(){let b=B,f=F(),l=S.l,id=b.id,r=R(),m=b.mercy
 
  if(!S.record[key]){S.record[key]=m?'spared':'killed';S.coin+=reward
 
- if(!b.t&&(!b.v||l===11)){if(m){S.spares++;S.streak=0}else{S.kills++;if(b.w)S.streak++}}else if(!b.t)S.record[key]='retreat'}
+ if(!b.t&&(!b.v||l===11)&&!(market&&b.g&&l===11)){if(m){S.spares++;S.streak=0}else{S.kills++;if(b.w)S.streak++}}else if(!b.t)S.record[key]='retreat'}
 
  S.shield=35;let a=[]
 
- if(b.g){
+ if(market)a=after2(b,m);else if(b.g){
 
  f.done=true;f.alive=m;f.guard=false;f.heard=true;f.endingShot=path()[3]
 
  if(!l&&!m)f.endingShot='A key falls from Flint’s open claw. A copper hand taps the table.'
 
- if(l===1&&f.route===2&&!m)f.endingShot='A school evacuation timetable slides from the coffin.';if(!l&&m&&f.route===2)f.endingShot='Flint sends his own footage to Nest.'
+ if(!market&&l===1&&f.route===2&&!m)f.endingShot='A school evacuation timetable slides from the coffin.';if(!l&&m&&f.route===2)f.endingShot='Flint sends his own footage to Nest.'
 
  if(l===2&&f.route===0&&!S.bonds.repair)f.endingShot='The spare key slips under the school door.'
 
- if(![2,5,6,11].includes(l))S.passed=Math.max(S.passed,l+1)
+ if(!(market?[2,5,8,11]:[2,5,6,11]).includes(l))S.passed=Math.max(S.passed,l+1)
 
  a=[[m?r.name:'Luna',m?r.mercy:r.kill],['Luna',r.end]]
 
  a.push(['Bobo',m?['His hand stopped shaking. Yours too.','He bent his elbows. Somebody tell his little girl.','The class just got its teacher back.','He put out a second bowl. Shall we stay?','The snow has footprints leading out now.','He let the clock run. Listen.','His paper wings are unfolding.','He waited for the last note.','He left the drawer unlocked for you.','The photo is changing. Look at the corner.','He kept a seat by the window.','The receiver is still warm.'][l]:['He held on long enough to open the gate for you.','His daughter is still waiting. What do I say?','There is no one left to call the roll.','I can carry his bowl. I can’t carry what happened.','The footprints stop here.','The clock is running. He isn’t.','That page was his letter home.','The last beat never came.','Leave that drawer open.','Someone is missing from the photo.','The last bus has no driver.','Don’t hang up. Someone should hear this.'][l]])
- if(![2,5,6,11].includes(l))a.push(['Afterimage',f.endingShot])
+ if(!(market?[2,5,8,11]:[2,5,6,11]).includes(l))a.push(['Afterimage',f.endingShot])
 
  }else if(b.v||b.t){f.extra=true;S.passed=Math.max(S.passed,l+1)
 
@@ -509,15 +525,15 @@ function resolve(){let b=B,f=F(),l=S.l,id=b.id,r=R(),m=b.mercy
 
  save();snd(m?'peace':'fall');anim=m?'free':'gone';flash=26
 
- screen('<small>'+b.name+'</small><h2>'+(b.t?'Unbound':b.v&&l!==11?'Retreated':m?'Released':'Defeated')+'　+'+reward+' 文</h2>'+act('Continue',()=>a.length?talk(a,()=>b.g?travel('hall',46,145):map(),b.g&&l===0?298:297):map(),'gold'))
+ screen('<small>'+b.name+'</small><h2>'+(b.t?'Unbound':b.v&&l!==11?'Retreated':m?'Released':'Defeated')+'　+'+reward+' 文</h2>'+act('Continue',()=>a.length?talk(a,()=>b.g?travel('hall',46,145):map(),market?'market':b.g&&l===0?298:297):map(),'gold'))
 
 }
 
 function meet(take){S.milo=take?'take':'wait';if(take)S.bag[1]++;talk(take?[['Luna','Hey! This half’s bigger.'],['Milo','Really? Terrible accident. Too late now.']]:[['Milo','I can wait over here.'],['Luna','The last person I met took me off my planet.'],['Milo','I’ll wait a bit farther back.']],()=>enter(0))}
 
-const lookup=Object.fromEntries(D.Q.flat().concat(D.tide).map(q=>[q.id,q]))
+const lookup=Object.fromEntries(D.Q.flat().concat(D.tide,Market.Q.flat()).map(q=>[q.id,q]))
 
-function errorLog(list){return list.map(e=>{let q=lookup[e.id]||e.card;if(!q)return '';return '<div class=panel>'+promptHTML(q)+'<p class=red>Your answer • '+esc(e.v)+'</p><p class=jade>Answer • '+esc(q.accepted[0])+'</p>'+esc(q.explanation)+' '+act('♪',()=>say(q.audioAfter||q.accepted[0]),'slim')+'</div>'}).join('')||'No missed cards.'}
+function errorLog(list){return list.filter(e=>!e.card?.follow).map(e=>{let q=e.card||lookup[e.id];if(!q)return '';if((q.type===5||q.revision251)&&e.why&&e.why!==q.explanation)return '<div class=panel>Earlier question • '+esc(e.why)+'</div>';return '<div class=panel>'+promptHTML(q)+'<p class=red>Your answer • '+esc(e.v)+'</p><p class=jade>Answer • '+esc(q.accepted[0])+'</p>'+esc(q.explanation)+' '+act('♪',()=>say(q.audioAfter||q.accepted[0]),'slim')+'</div>'}).join('')||'No missed cards.'}
 
 function death(){snd('fall');mode='talk';B.submitted=true
 
@@ -525,7 +541,7 @@ function death(){snd('fall');mode='talk';B.submitted=true
 
  if(S.checkpoint){S.l=S.checkpoint[0];travel(...S.checkpoint.slice(1))}else if(S.room==='lab')travel('lab',107,110);else if(f.done)travel('hall',46,145);else travel('road',271,212)},'gold'))}
 
-function clue(){return ['Read the key word before checking each translation.','Find the subject first. Put the action before the object.','Look at the words on both sides. Which part is missing?','Focus on the objects, direction and number.','Find the person mentioned in the question. Follow their words.','Check the word order, question word and measure word.'][B.q.type]}
+function clue(){if(B.q.type>=6)return ['Replay the sentence. Listen for the last detail.','Compare who does what in each reply.','Match both details. Check the time, the action and who is involved.'][B.q.type-6];return ['Read the key word before checking each translation.','Find the subject first. Put the action before the object.','Look at the words on both sides. Which part is missing?','Focus on the objects, direction and number.','Find the person mentioned in the question. Follow their words.','Check the word order, question word and measure word.'][B.q.type]}
 
 function shop(info=''){popup('<h2>Jin’s counter　·　'+S.coin+' 文</h2>'+items.map((s,i)=>'<div class="row panel"><b>'+s+'</b>'+desc[i]+act(cost[i]+' 文',()=>{if(S.coin<cost[i])return shop('You need '+(cost[i]-S.coin)+' more coins.');S.coin-=cost[i];S.bag[i]++;save();snd('unlock');shop(s+' added.')},'right')+'</div>').join('')+'<p>'+info+'</p>')}
 
@@ -533,7 +549,7 @@ function study(){if(mode!=='map')return;popup('<h2>'+L().title+'</h2><div class=
 
 function journal(info=''){if(!S||!['map','fight'].includes(mode)||mode==='fight'&&(!B.q||B.submitted||advance))return
 
- let f=F();popup('<h2>Luna　 /　'+S.passed+' of 120</h2>'+(mode==='map'&&S.room!=='lab'?act('Pictures • Tiles • Bobo',studio16,'gold'):'')+act('Echoes • Gear & Bonds',dressing,'jade')+'<p>A girl from Earth. One greeting put her a galaxy away from home.</p><p class=meter>'+('♥'.repeat(S.hp)+'♡'.repeat(6-S.hp))+'　 <b>'+S.coin+' 文</b></p><small>'+[S.passed>=6?'✦ Unbound':'Next • Unbound (6)',S.passed===12?'✦ First call • 1/10':'First call (12)'].join('　')+'</small><div class=panel><b>'+goal()+'</b><p>'+esc(f.route!=null?path()[0]+' • '+path()[1]+' → '+path()[2]:'Explore the six tracks before visiting the gate.')+'</p>Tea room ←　 Gate ↑　 House →<br>Field memory • '+tales[S.l][0]+(f.seal?' ✓':' ◇')+'<p>Requests　'+(f.a?'✓':'○')+' Tea room　'+(f.b?'✓':'○')+' House</p>'+(f.odd?'Relic • '+(S.l?'Seal':'Brass key'):'')+'</div><div class=row>'+items.map((s,i)=>act(s+' ×'+S.bag[i]+' · '+desc[i],()=>use(i),'slim')).join('')+'</div><p>'+esc(info)+'</p><details><summary>Learning record • '+S.errors.length+' mistakes</summary><p>Unassisted correct answers • '+types.map((t,i)=>t+' '+S.stats[i]).join(' / ')+'</p>'+errorLog(S.errors)+'</details><br><div class=row>'+act(voice?'Voice on':'Voice off',()=>{voice=!voice;journal()})+act(fast?'Instant':'Typewriter',()=>{fast=!fast;journal()})+(mode==='map'?act('Lesson',study)+act('Export',download)+act('Title',()=>{save();close();title()}):'')+'</div>')}
+ let f=F();popup('<h2>Luna　 /　'+S.passed+' of 24</h2>'+(mode==='map'?act('Learning report',teacher23,'jade')+act('Post Office',board25,'slim'):'')+(market?'<p>Chapter II · '+nineCount()+' new echoes · Tea room for listening and dialogue, house for repair.</p>':'')+(mode==='map'&&S.room!=='lab'?act('Pictures • Tiles • Bobo',studio16,'gold'):'')+act('Echoes • Gear & Bonds',dressing,'jade')+'<p>A girl from Earth. One greeting put her a galaxy away from home.</p><p class=meter>'+('♥'.repeat(S.hp)+'♡'.repeat(6-S.hp))+'　 <b>'+S.coin+' 文</b></p><small>'+[S.passed>=6?'✦ Unbound':'Next • Unbound (6)',S.passed>=12?'✦ First call • 1/10':'First call (12)'].join('　')+'</small><div class=panel><b>'+goal()+'</b><p>'+esc(f.route!=null?path()[0]+' • '+path()[1]+' → '+path()[2]:'Explore the six tracks before visiting the gate.')+'</p>Tea room ←　 Gate ↑　 House →<br>Field memory • '+tales[S.l][0]+(f.seal?' ✓':' ◇')+'<p>Requests　'+(f.a?'✓':'○')+' Tea room　'+(f.b?'✓':'○')+' House</p>'+(f.odd?'Relic • '+(market||S.l?'Seal':'Brass key'):'')+'</div><div class=row>'+items.map((s,i)=>act(s+' ×'+S.bag[i]+' · '+desc[i],()=>use(i),'slim')).join('')+'</div><p>'+esc(info)+'</p><details><summary>Learning record • '+S.errors.length+' mistakes</summary><p>Unassisted correct answers • '+types.slice(0,market?9:6).map((t,i)=>t+' '+(S.stats[i]||0)).join(' / ')+'</p>'+errorLog(S.errors)+'</details><br><div class=row>'+act(voice?'Voice on':'Voice off',()=>{voice=!voice;journal()})+act(fast?'Instant':'Typewriter',()=>{fast=!fast;journal()})+(mode==='map'?act('Lesson',study)+act('Export',download)+act('Title',()=>{save();close();title()}):'')+'</div>')}
 
 function use(i){if(!S.bag[i])return journal('No stock.')
 
@@ -543,7 +559,7 @@ function use(i){if(!S.bag[i])return journal('No stock.')
 
  S.bag[i]--;snd('bond');save();close();if(B)question();else hud()}
 
-function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Starling-'+(S.l+1)+'-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Starling-'+globalGate(S.l)+'-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 
 $('file').onchange=async e=>{try{let f=e.target.files[0];if(f)restore(JSON.parse(await f.text()))}catch{alert('Invalid save.')}e.target.value=''}
 
@@ -723,7 +739,7 @@ const reading=(()=>{
 
 // District cells and crossings
 
-const district=window.starlingMaps||[
+let district=window.starlingMaps||[
 
 [0,4,6,11,8,16,19,14,13,5,10,15,18,9,[[199,32,22,84],[199,176,22,127],[326,105,22,136]]],
 
@@ -885,7 +901,7 @@ function playSeal(step=0,miss=false){
 
  popup('<small>FIELD MEMORY • '+(step+1)+' / '+seq.length+'</small><h2>'+title+'</h2><p>'+story+'</p><p>'+rule+'</p><div class="panel q">'+progress+'</div><p>'+(miss?'Try that step again. ':'')+'Complete the seal for a shield and 8 文.</p><div class=row>'+options.map((v,i)=>act(v,()=>{
 
- if(i!==seq[step]){snd('wrong');return playSeal(step,true)}
+ if(options[i]!==options[seq[step]])return trap21('memory')
 
  tone(260+step*52,.16,.03,'triangle')
 
@@ -944,9 +960,9 @@ function districtNodes(add,f,p){
  add('gate',272,64,'North gate',f.route==null||f.done||f.second,34)
 
  for(let i=0;i<5;i++)if(!S.record[l+'w'+i])at('w'+i,9+i,types[i])
- if(!S.record[l+'w5'])add('w5',...track15(d),types[5])
+ if(!S.record[l+'w5'])add('w5',...(market?site(d[15]):track15(d)),types[5])
 
- if(!f.loot)at('loot',6,'Chest')
+ if(market)add('errand23',272,161,f.errandDone&&!f.notice24?'Courier • '+errands23[l][0]:errands23[l][0],false,3);if(!f.loot)at('loot',6,'Chest')
 
  if(f.route!=null&&!f.done){
 
@@ -956,7 +972,7 @@ function districtNodes(add,f,p){
 
  else if(!f.second)at('two',5,p[2],true)
 
- if(f.guard)add('guard',f.gx,f.gy,R().name,true)
+ if(f.guard)add('guard',f.gx,f.gy,market?marketKeeper():R().name,true)
 
  }
 
@@ -968,9 +984,9 @@ function districtNodes(add,f,p){
 
  if(!f.seal||l===5)at('memory',8,tales[l][0])
 
- if(!f.bonus&&f.route!=null&&l<3&&!S.bonds[['repair','forms','bus'][f.route]]&&!(f.route===0&&S.scenes[0]?.alive===false))add('clue',...site([1,1,10][l]),['Spring','Signatures','Timetable'][f.route])
+ if(!market&&!f.bonus&&f.route!=null&&l<3&&!S.bonds[['repair','forms','bus'][f.route]]&&!(f.route===0&&S.scenes[0]?.alive===false))add('clue',...site([1,1,10][l]),['Spring','Signatures','Timetable'][f.route])
 
- if(l>1)add('store',...site(Array.from({length:20},(_,i)=>i).find(i=>![2,12,...d.slice(0,14),...(l===2?[10]:[])].includes(i))),'Supplies')
+ if(l>1)add('store',...site(market?d[16]:Array.from({length:20},(_,i)=>i).find(i=>![2,12,...d.slice(0,14),...(l===2?[10]:[])].includes(i))),'Supplies')
 
 }
 
@@ -990,7 +1006,7 @@ function rhythm(b){
 
  b.rh={chain:0,shield:b.g&&F().seal?1:0,energy:0,bonus:0,miss:0,focus:false,burst:0,
 
- style:b.t?'Eight arms':b.v?['Iron','Echo','Sun'][i===2?0:i===6?1:2]:b.g?['Claw','Hopping seal','Roll call','Embers','Mirror','Frozen hour','Ink','Ninth beat','Shadow','Exposure','Wheels','Signal'][i]:'Pulse',
+ style:b.t?(market?'Midnight':'Eight arms'):b.v?['Iron','Echo','Sun'][i===2?0:i===(market?8:6)?1:2]:b.g?['Claw','Hopping seal','Roll call','Embers','Mirror','Frozen hour','Ink','Ninth beat','Shadow','Exposure','Wheels','Signal'][i]:'Pulse',
 
  every:b.t?2:b.v?3:b.g?[3,2,4,3,2,4,3,3,2,4,3,2][i]:4}
 
@@ -1003,7 +1019,7 @@ function rhythm(b){
  if(ally){book16().helps[S.l]=ally;r.shield++;b.ally=species[+ally.slice(-1)]}}
  r.time=performance.now();r.py=reading.py();r.charged=b.turn%r.every===0
 
- r.limit=1000*(b.q.type===4?35:b.q.tile?26:16)
+ r.limit=1000*(b.q.type===4?Math.max(45,b.q.prompt.length*.72):b.q.tile?26:16)
 
  r.target=b.g?[0,1,2,3,4,4,3,1,2,3,0,4][S.l]:-1
 
@@ -1063,7 +1079,7 @@ function rewardHit(b,ok){
 
 }
 
-if(b.v&&((S.l===2&&r.chain%2===0)||(S.l===6&&b.q.type===r.previous)||(S.l===11&&clean))){power+=2;bonus+='Seal +2 '}
+if(b.v&&((S.l===2&&r.chain%2===0)||(S.l===(market?8:6)&&b.q.type===r.previous)||(S.l===11&&clean))){power+=2;bonus+='Seal +2 '}
 
 if(b.v)r.previous=b.q.type
 
@@ -1143,7 +1159,7 @@ function arrive(){
 
  let [,name,line]=tales[S.l]
 
- talk([[name,S.kills>=3?'Stay there. I can hear you just fine from here.':line],['Luna',S.l===5?'Why are you holding two identical presents?':'Show me where it happened.'],[name,'Look for the glowing seal. It can protect you at the gate.']])
+ talk([[name,S.kills>=3?'Stay there. I can hear you just fine from here.':line],['Luna',market?'What happened to the missing time?':S.l===5?'Why are you holding two identical presents?':'Show me where it happened.'],[name,'Look for the glowing seal. It can protect you at the gate.']])
 
 }
 
@@ -1153,7 +1169,7 @@ function lessonRule(){
 
  if(!B.g&&!B.v&&!B.w&&!B.t)return ''
 
- let rule=B.g?['Pair correct answers','Beat the clock on even turns','Use grammar','Pair answers without a hint on the second','Repeat a card type','Counter every fourth turn','Solve pictures or word tiles','Hit a triple','Switch card types','Read even turns without pinyin','Collect on a pair','Solve cloze or reading'][S.l]:B.v?S.l===2?'Pair correct answers':S.l===6?'Repeat a card type':'Read without pinyin':''
+ let rule=B.g?['Pair correct answers','Beat the clock on even turns','Use grammar','Pair answers without a hint on the second','Repeat a card type','Counter every fourth turn','Solve pictures or word tiles','Hit a triple','Switch card types','Read even turns without pinyin','Collect on a pair','Solve cloze or reading'][S.l]:B.v?S.l===2?'Pair correct answers':S.l===(market?8:6)?'Repeat a card type':'Read without pinyin':''
 
  return '<p class=pnote>'+(rule?rule+' for +2. ':'')+'3 right in a row triggers Triple Echo. Hanzi alone adds power. Break 6 armor for a shield or 4 coins. Timed counters are optional.</p>'
 
@@ -1279,10 +1295,10 @@ function grow15(b,ok){
 function dressing(){
  let z=soul(),n=Object.keys(z.learned).length
  let buttons=(what,items)=>items.map((s,i)=>{
- let open=what==='weapon'?z.rank>=i:!i||z.paths[i]!==undefined
+ let open=what==='weapon'?z.rank>=i:!i||z.paths[i]!==undefined||S.history?.paths?.[i]!==undefined
  return open?act((i===z[what]?'✓ ':'')+s,()=>{z[what]=i;save();dressing()},i===z[what]?'jade':'slim'):'<small>'+s+' • '+(what==='weapon'?need15[i]+' cards':'Secret '+i)+'</small>'
  }).join('')
- popup('<h2>Echoes • '+n+' distinct answers</h2><p>Answer new cards without charms. Pinyin is welcome.</p><h3>Weapons</h3><div class=row>'+buttons('weapon',gearNames)+'</div><p>Reed • +1 power on words. Jade • +1 on grammar or tiles. Moon • +1 on pictures or gaps. Star • +2 on reading.</p><h3>Wardrobe</h3><div class=row>'+buttons('coat',clothNames)+'</div><p>Costumes change Luna on the map. Find hidden rooms in the halls after gates 3, 7 and 11.</p><h3>Voice arts</h3><p>Two correct answers charge one cast per encounter. 你好 blocks one hit. 一起 restores a heart. 回家 adds a charm. 名字 grants two shields.</p><div class=panel>'+secrets15.map((a,i)=>a[2]+' • '+(z.links[a[2]]||0)+' / 2　'+(z.paths[i+1]!=null?a[12]:'Find '+a[1])).join('<br>')+'</div>'+act('Journal',()=>journal(),'gold'))
+ popup('<h2>Echoes • '+n+' distinct answers</h2><p>Answer new cards without charms. Pinyin is welcome.</p><h3>Weapons</h3><div class=row>'+buttons('weapon',gearNames)+'</div><p>Reed • +1 power on words. Jade • +1 on grammar or tiles. Moon • +1 on pictures or gaps. Star • +2 on reading.</p><h3>Wardrobe</h3><div class=row>'+buttons('coat',clothNames)+'</div><p>Costumes change Luna on the map. Find hidden rooms in the halls after gates 3, 7 and 11.</p><h3>Voice arts</h3><p>Two correct answers charge one cast per encounter. 你好 blocks one hit. 一起 restores a heart. 回家 adds a charm. 名字 grants two shields.</p><div class=panel>'+secrets15.map((a,i)=>a[2]+' • '+(z.links[a[2]]||0)+' / 2　'+(z.paths[i+1]!=null?(a[12]||a[13]):'Find '+a[1])).join('<br>')+'</div>'+act('Journal',()=>journal(),'gold'))
 }
 function castMenu(){
  let b=B,z=soul()
@@ -1299,7 +1315,7 @@ function castMenu(){
 }
 function arch15(){
  let z=soul()
- popup('<h2>Behind the painted screen</h2><p>Follow the sound. Each memory can be claimed once.</p>'+secrets15.map((a,i)=>S.l>=[2,6,10][i]&&z.rank>=i+1?act(a[1]+(z.paths[i+1]!=null?' ✓':''),()=>{close();z.room=i;fold15=tick;travel('veil',158,144)},'jade'):'<p>Gate '+[3,7,11][i]+' • '+need15[i+1]+' distinct unassisted answers</p>').join(' '))
+ popup('<h2>Behind the painted screen</h2><p>Follow the sound. Each memory can be claimed once.</p>'+secrets15.map((a,i)=>S.l>=[2,6,10][i]&&(market?nineCount()>=need15[i+1]:z.rank>=i+1)?act(a[1]+(z.paths[i+1]!=null?' ✓':''),()=>{close();z.room=i;fold15=tick;travel('veil',158,144)},'jade'):'<p>Gate '+(market?[15,19,23]:[3,7,11])[i]+' • '+need15[i+1]+' distinct unassisted answers</p>').join(' '))
 }
 function memory15(){
  let z=soul(),i=z.room,a=secrets15[i],who=a[2],id=i+1
@@ -1308,7 +1324,7 @@ function memory15(){
  map()
  popup('<h2>'+a[1]+'</h2><p>'+a[6]+'</p>'+[0,1].map(j=>act(a[7+j],()=>{
  close();if(z.paths[id]!=null)return
- z.paths[id]=j;z.links[who]=2-j;z.tokens.push(a[13]);z.coat=id
+ z.paths[id]=j;z.links[who]=(z.links[who]||0)+2-j;z.tokens.push(a[13]);z.coat=id
  if(j)S.bag[3]++;else S.coin+=8
  save();snd('bond')
  talk([['Luna',a[7+j]+'.'],[who,a[9+j]],['Luna',a[15]],['Bobo',clothNames[id]+' equipped. '+(j?'Charm +1':'8 coins')+' • '+who+' bond +'+(2-j)]])
@@ -1325,7 +1341,7 @@ function echoReturn(){
  }}
  return []
 }
-function hall15(secret=false,village=false){
+function hall15(secret=false,village=false){if(market)return hall21(secret,village);
  let l=secret?soul().room:0,c=secret?hues[l+1]:palette[S.l][2],wood=secret?['#694044','#244b60','#56406e'][l]:village?'#784638':'#583239'
  let shift=Math.round((S.x-160)*.12)
  box(0,0,320,180,'#10172c')
@@ -1405,7 +1421,7 @@ function wild15(i,x,y,h){
  box(-14,-40,28,18,dark);box(-11,-36,22,9,c);box(-4,-36,8,9,dark);box(-2,-36,3,3,'white');box(-18,-52,36,4,c);box(-2,-59,4,7,c)
  }
  cx.restore()
- if(i!==5)sprite(309,i,x,y,h)
+ if(i!==5)sprite(309,i%5,x,y,h);if(market){oval(x,y-h*.53,h*.12,h*.12,"#222438");box(x-1,y-h*.6,2,h*.09,"#ffc169");box(x,y-h*.52,h*.08,1,"#91ffee")}
 }
 function track15(d){
  // Reserve the gate, arrival plaza, quest clues and supply stand.
@@ -1419,8 +1435,8 @@ function track15(d){
 function review15(b,v,ok,report,go){
  const q=b.q,correct=q.accepted[0],shown=ok?v:correct,alt=ok&&v!==correct
  const list=b.options.map((o,i)=>'<span class="'+(!q.tile&&o===correct?'jade':!q.tile&&o===v?'red':'')+'">'+(i+1)+' · '+esc(o)+'</span>').join('')
- let out='<section class="recap15"><div class=mapbar><small class="'+(ok?'jade':'red')+'">'+(ok?'✓ Correct':'× Incorrect')+' • '+esc(report||'')+' '+(!ok&&!b.s&&!b.mini&&!b.rh?.block?' −1 ♥':'')+'</small><small>Ch 1 / '+(S.l+1)+' • '+esc(q.id||b.id+'-'+b.turn)+' • '+b.left+' left</small></div>'+promptHTML(q)+'<div class=choices15>'+list+'</div>'
- out+='<div class="answers15"><div class="'+(ok?'jade':'red')+'"><b>Your answer</b>　'+esc(v||'(blank)')+'</div><div class=jade><b>'+(alt?'Also correct':'Correct answer')+'</b>　'+esc(correct)+'</div></div><p>'+(alt?'Your translation works too. ':'')+(q.tile&&!ok?tileNote16(b,v):'')+esc(q.explanation)+'</p>'
+ let out='<section class="recap15"><div class=mapbar><small class="'+(ok?'jade':'red')+'">'+(ok?'✓ Correct':'× Incorrect')+' • '+esc(report||'')+' '+(!ok&&!b.s&&!b.mini&&!b.rh?.block?' −1 ♥':'')+'</small><small>Ch '+(q.lessonId?.startsWith('B2')?2:1)+' / '+(q.lessonId?.startsWith('B2')?12+Number(q.lessonId.slice(-2)):q.lessonId?Number(q.lessonId.slice(-2)):globalGate(S.l))+' • '+esc(q.id||b.id+'-'+b.turn)+' • '+b.left+' left</small></div>'+promptHTML(q)+'<div class=choices15>'+list+'</div>'
+ out+='<div class="answers15"><div class="'+(ok?'jade':'red')+'"><b>Your answer</b>　'+esc(v||'(blank)')+'</div><div class=jade><b>'+(alt?'Also correct':'Correct answer')+'</b>　'+esc(correct)+'</div></div><p>'+(alt?'Your translation works too. ':'')+(q.tile&&q.type===1&&!ok?tileNote16(b,v):'')+esc(q.explanation)+'</p>'
  out+='<div class=row>'+act('♪ Listen',()=>q.turns?voices15(q.turns):say(q.tile?shown:q.audioAfter||correct),'slim')+act('Full view',()=>ui.classList.toggle('full15'),'slim')+act(S.hp<=0?'Review':b.left?'Next　›':'Finish',go,'gold right')+'</div></section>'
  screen(out,'feedback15')
 }
@@ -1446,7 +1462,7 @@ function radio16(){
  let finish=j=>talk([['Luna',a[3+j]+'.'],['Bobo',a[5+j]],...(l===11&&S.streak>=3?[['Bobo','I spent this whole journey trying to get you home.'],['Bobo',"Now I'm wondering if Earth is safer without you."]]:[]),['Receiver',choice!=null?'Signal replay • Already collected':j?'A map fragment • Hint charm':'A warm signal • Rice ball']],map,'radio16')
  if(choice!=null)return talk([['Luna',a[0]],['Bobo',a[1]],['Luna',a[2]]],()=>finish(choice),'radio16')
  talk([['Luna',a[0]],['Bobo',a[1]],['Luna',a[2]]],()=>{
-  screen('<small>BOBO   /   SIGNAL '+(l+1)+'</small><h2>'+a[2]+'</h2><div class=row>'+[0,1].map(j=>act(a[j+3],()=>{
+  screen('<small>BOBO   /   SIGNAL '+globalGate(l)+'</small><h2>'+a[2]+'</h2><div class=row>'+[0,1].map(j=>act(a[j+3],()=>{
    if(z.choices[l]!=null)return
    z.choices[l]=j;S.bag[j?3:0]++;save();snd('bond');finish(j)
   },j?'slim':'jade')).join('')+'</div>')
@@ -1455,7 +1471,7 @@ function radio16(){
 function studio16(){
  if(mode!=='map')return
  let z=book16(),l=S.l
- popup('<small>BOBO’S RADIO   /   '+Object.keys(z.choices).length+' of 12 conversations</small><h2>Practice studio</h2><p>Five cards • No hearts lost. Score 4/5 to earn 8 coins once per mode per district. For tiles, translate the English sentence and leave two distractors or any optional words unused.</p><div class=row>'+act('Pictures • Gate '+(l+1),()=>{close();fight('gallery')},'gold')+act('Translation tiles • Gate '+(l+1),()=>{close();fight('builder')},'jade')+act(z.choices[l]==null?'Talk to Bobo':'Replay signal',radio16,'jade')+'</div><p>Warm signals '+warmth()+' • Two unlock one emergency rescue. Map fragments give hint charms.</p><div class=panel>'+names.map((n,i)=>i<=l?'<div class=row><span>'+(i+1)+' • '+n+'　Pictures '+(z.scores[i]??0)+'/5 '+(z.scores[i]>=4?'★':'')+' • Tiles '+(z.tiles?.[i]??0)+'/5 '+(z.tiles?.[i]>=4?'★':'')+'</span>'+(i<l&&S.scenes[i]?.done?act('Return • '+n,()=>return16(i),'slim'):'')+'</div>':'').join('')+'</div><p>Return to a cleared district for a short memory duel. Your current position and story remain intact.</p>')
+ popup('<small>BOBO’S RADIO   /   '+Object.keys(z.choices).length+' of 12 conversations</small><h2>Practice studio</h2><p>Five cards • No hearts lost. Score 4/5 to earn 8 coins once per mode per district. For tiles, translate the English sentence and leave two distractors or any optional words unused.</p><div class=row>'+act('Pictures • Gate '+globalGate(l),()=>{close();fight('gallery')},'gold')+act('Translation tiles • Gate '+globalGate(l),()=>{close();fight('builder')},'jade')+act(z.choices[l]==null?'Talk to Bobo':'Replay signal',radio16,'jade')+'</div><p>Warm signals '+warmth()+' • Two unlock one emergency rescue. Map fragments give hint charms.</p><div class=panel>'+names.map((n,i)=>i<=l?'<div class=row><span>'+globalGate(i)+' • '+n+'　Pictures '+(z.scores[i]??0)+'/5 '+(z.scores[i]>=4?'★':'')+' • Tiles '+(z.tiles?.[i]??0)+'/5 '+(z.tiles?.[i]>=4?'★':'')+'</span>'+(i<l&&S.scenes[i]?.done?act('Return • '+n,()=>return16(i),'slim'):'')+'</div>':'').join('')+'</div><p>Return to a cleared district for a short memory duel. Your current position and story remain intact.</p>')
 }
 function return16(i){
  close();let role=D.story[i].name,alive=S.scenes[i].alive
@@ -1464,7 +1480,7 @@ function return16(i){
 }
 function select16(b,j){
  let l=b.memory??S.l,z=book16()
- let pool=D.Q[l].filter(q=>q.pool==='field'&&(b.builder?q.tile:(b.gallery||b.id==='w3')?q.picture:q.type===([0,3,1,4,5,2][j%6])))
+ let pool=D.Q[l].filter(q=>q.pool==='field'&&(b.builder?q.type===1&&q.tile:(b.gallery||b.id==='w3')?q.picture:q.type===([0,3,1,4,5,2][j%6])))
  let available=pool.filter(q=>!b.used16.includes(q.id))
  if(!available.length)available=pool
  let unseen=available.filter(q=>!z.marks[q.id]);if(b.builder&&j%2===0&&unseen.some(q=>q.chunks))unseen=unseen.filter(q=>q.chunks)
@@ -1493,7 +1509,7 @@ function camera16(){
  for(let k=0;k<18;k++){let h=2+Math.abs(Math.sin(k*.7+n*.12)*8);box(x-23+k*2.6,y-3-h,1,h*2,'#7bf7dc')}
  for(let j=0;j<3;j++)oval(x+9+j*6,y+14,2,2,'#ffcf78')
  for(let k=0;k<3;k++){let a=(n+k*16)%48;box(x+13+a*.48,y-47-a*.22,2,2,'#ffc967')}
- txt(148,21,'SIGNAL  '+String(S.l+1).padStart(2,'0')+'   /   '+names[S.l],'#ffdb92',8)
+ txt(148,21,'SIGNAL  '+String(globalGate(S.l)).padStart(2,'0')+'   /   '+names[S.l],'#ffdb92',8)
 }
 
 function lesson16(b,j,q){
@@ -1506,7 +1522,7 @@ function lesson16(b,j,q){
   let ordered=[0,1,2,3,4,5].map(i=>[i,(S.misses16?.[i]||0)/((S.misses16?.[i]||0)+S.stats[i]+2)]).sort((a,c)=>c[1]-a[1])
   if(ordered[0][1]>0){q=drawCard('field',ordered[0][0]);b.echo16=true}
  }
- if(b.g&&S.l===1&&[1,2].includes(j)&&reading.py())b.blur16=true
+ if(!market&&b.g&&S.l===1&&[1,2].includes(j)&&reading.py())b.blur16=true
  if(b.w&&b.id==='w3'&&j===0)q=select16(b,j)
  if(b.w&&b.id==='w5'&&j%2===0){
   let pool=D.Q[S.l].filter(v=>v.type===5&&v.id.startsWith('C16-')&&!b.used16.includes(v.id))
@@ -1519,13 +1535,13 @@ function lesson16(b,j,q){
 function move16(b){
  if(!b.rh)return ''
  if(b.blur16)return '<small>Seal • Pinyin hidden on this turn. </small>'+act('Reveal',()=>{b.blur16=false;question()},'slim')
- if(b.echo16)return '<small>'+(b.v?'Varr targets a weak skill':'Mirror • A missed reading returns')+' • Solve for a shield.</small>'
+ if(b.echo16)return '<small>'+(b.v?B.name+' targets a weak skill':'Mirror • A missed reading returns')+' • Solve for a shield.</small>'
  if(!b.w)return ''
  return '<small>'+['Lantern • Read without pinyin for extra armor damage.','Bell • Finish a translation without Undo for extra power.','Ink • Two correct gaps in a row charge a shield.','Lens • Three correct pictures win a charm once per gate.','Mirror • Your missed readings can return.','Judge • Solve a grammar gap without a hint for extra power.'][+b.id[1]]+'</small>'
 }
 function watch16(b,ok){
  let q=b.q,z=book16()
- if(!ok){S.misses16??=[0,0,0,0,0,0];S.misses16[q.type]++;return ''}
+ if(!ok){S.misses16??=[0,0,0,0,0,0];S.misses16[q.type]=(S.misses16[q.type]||0)+1;return ''}
  if(b.echo16&&b.rh){b.rh.shield++;return ' • Mirror broken +1 shield'}
  if(b.w&&b.id==='w2'&&b.rh.chain&&b.rh.chain%2===0){b.rh.shield++;return ' • Ink shield'}
  if(b.w&&b.id==='w3'&&b.good===2&&!z.gifts[S.l]){z.gifts[S.l]=1;S.bag[3]++;return ' • Lens charm +1'}
@@ -1583,15 +1599,435 @@ const milestones=[
 function milestone(){
  const m=milestones[S.l]
  const line=i=>'<section class="msCard"><b>'+m[i]+'</b><div class=row><span class="msExample">'+m[i+1]+'</span>'+act('♪ Listen',()=>say(m[i+1]),'slim jade')+'</div>'+m[i+2]+'</section>'
- popup('<small>MILESTONE · '+String(S.l+1).padStart(2,'0')+' / 12</small><h2>里程碑 · '+m[0]+'</h2><strong>Now you can…</strong>'+line(1)+line(4)+'<b class=jade>Your turn</b><p>'+m[7]+'</p>'+act('Review words & grammar',study,'slim'))
+ popup('<small>MILESTONE · '+String(globalGate(S.l)).padStart(2,'0')+(market?' / 24':' / 12')+'</small><h2>里程碑 · '+m[0]+'</h2><strong>Now you can…</strong>'+line(1)+line(4)+'<b class=jade>Your turn</b><p>'+m[7]+'</p>'+act('Review words & grammar',study,'slim'))
+}
+// The classroom code check remains shared. A new chapter changes content, not mechanics.
+let market=false
+const bell={...D}, firstLists=[names,tribes,odd,tales,tracks16,secrets15,milestones,side].map(a=>a.slice())
+const districts2=Market.story.map(r=>r.district)
+const secondLists=[districts2,'Quill Scale Till Ladle Leaf Lantern Pillow Paw Needle Stamp Cage Minute'.split(' '),'Ink Thief|Weight Moth|Voucher Eel|Tray Snail|Rent Crow|Night Jar|Sleep Moth|Collar Rat|Magnet Kite|Post Beetle|Film Fox|Minute Hand'.split('|'),Market.tales,Market.tracks,Market.secrets,Market.ms,Market.story.map((r,i)=>['Read the witness statement. '+Market.ms[i][1]+'.','Recover the second stamp. '+Market.ms[i][4]+'.'])]
+const globalGate=i=>i+(market?13:1)
+const districtI=district,districtII=streets22.map(a=>a.plan)
+function selectChapter(two){district=two?districtII:districtI;
+ market=!!two
+ const source=market?Market:bell
+ for(let k of ['Q','less','story','locks','tide'])D[k]=source[k]
+ ;[names,tribes,odd,tales,tracks16,secrets15,milestones,side].forEach((list,i)=>list.splice(0,list.length,...(market?secondLists:firstLists)[i]))
+ Object.assign(villages,market?{1:'Copper Wharf',4:'Seed Exchange',7:'Collar Street',10:'Film Arcade'}:{1:'River Market',4:'Hill Pharmacy',7:'Temple Fair',10:'Port Station'})
 }
 function releaseNotes(){
- popup('<small>STARLING · '+(DEV?'Developer':'Student')+'</small><h2>What’s new in v1.6.3</h2><section class=msCard><b>12 new milestones</b><p>Look for the gold lettering on the stone near each hall exit. Click it or walk up and press E. The original Review book is still there.</p></section><section class=msCard><b>Practise speaking</b><p>Each stone shows two things you can do in Mandarin. Listen to the examples, then try the speaking prompt in your own words. Use Review to revisit vocabulary and grammar.</p></section><section class=msCard><b>Check your edition</b><p>The title screen now shows your version and edition. Click the version to reopen these notes.</p></section><small>PREVIOUS · v1.6.2</small><p>Fixed blocked arrivals at gates and helped players move again after loading a stuck street save.</p>')
+ let backup;try{backup=localStorage.getItem(slot+'.bellBackup')}catch{}
+ popup('<small>STARLING · '+(DEV?'Developer':'Student')+'</small><h2>What’s new in v2.5.1</h2>'+(backup?act('Export pre-transfer backup',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup],{type:'application/json'}));a.download='Starling-before-market.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},'slim jade'):'')+'<section class=msCard><b>v2.5.1 · Reading and grammar corrections</b><p>471 cards revised. Read for actions and details, compare plans with outcomes, and use context to choose a word. Two breakfast dialogues now use your device voice. Existing saves keep their progress.</p></section><section class=msCard><b>v2.5.0 · Letters from home</b><p>New grammar sets rotate answers at every level. Later questions start in Mandarin with optional English help. Complete a Post Office task in each hall, or open it from the Journal. Your five skill scores travel with you into Chapter II.</p></section><section class=msCard><b>v2.4.0 · The district post</b><p>Read messages, timetables and menus in both chapters. Grammar uses context clues. Review five skill scores in your journal. Return to each Chapter II district contact for a delivery after the first job.</p></section><section class=msCard><b>v2.3.2 · One answer per reading question</b><p>Your choice is scored immediately. Supporting lines appear in the review. Press Next to continue. Vocabulary and gap questions now test everyday words instead of personal names.</p></section><section class=msCard><b>v2.3.1 · Match the speakers</b><p>Each choice names both speakers. After-class plans now specify the time. Review the numbered clues after answering. District objects now use transparent silhouettes.</p></section><section class=msCard><b>v2.3.0 · Read the clues</b><p>Choose the supporting passages and compare illustrated scenes. The reading room adjusts passage length and tracks previous texts. Open Journal → Learning report to review difficult words and export progress.</p></section><section class=msCard><b>v2.2.0 · Bridge districts</b><p>Cross the canals on timber bridges. Walk behind shops, explore the courtyards and look for each district’s landmark. Tea rooms, homes and halls have their own floors and furniture.</p></section><section class=msCard><b>v2.1.0 · Read and explore</b><p>Both chapters now have graded reading, evidence checks and scene choices. Find Pictures &amp; Reading in each hall. Wrong chest answers awaken Vaultjaw. Explore twelve Market districts with new guardians and recorded listening prompts.</p></section><section class=msCard><b>Chapter I · Closer choices</b><p>Compare numbers with numbers, people with people and words with related meanings. Read the clues before you choose.</p></section><section class=msCard><b>Chapter II · The Market of Borrowed Days</b><p>Follow the used ticket through gates 13–24. Try the three new specialists, find the hidden rooms after gates 15, 19 and 23 and recover the second coordinate. Check the Milestone near each exit.</p></section><section class=msCard><b>Your progress</b><p>Continue or import your Chapter I save. Use the last hall exit to board with your gear, bonds and learning history. Starting Chapter II separately gives you a fresh profile. Ask Yao for each gate code.</p></section><details><summary>v1.6.3 · Milestones</summary>Two speaking examples, audio and a personal challenge at every gate. v1.6.2 improved gate arrivals.</details>')
 }
+function beginMarket(carry){
+ let stored;try{stored=localStorage.getItem(slot)}catch{};if(!carry&&stored&&!confirm('Start a fresh Chapter II save? This replaces the active autosave. Export it first to keep it.'))return
+ close();let prev=carry?S:null
+ if(prev||stored)try{localStorage.setItem(slot+'.bellBackup',prev?JSON.stringify(prev):stored)}catch{}
+ S=fresh();S.chapter=2;S.tutorial=true;S.asked=true;S.room='dock';S.passed=12
+ if(prev){
+  for(const k of ['skills24','log23','decks23','words21','skill21','past21','coin','bag','kills','spares','streak','stats','bonds','errors','echo15','misses16','milo','sela'])if(prev[k]!=null)S[k]=JSON.parse(JSON.stringify(prev[k]))
+  S.history={scenes:prev.scenes,record:prev.record,post16:prev.post16,unlocked:prev.unlocked}
+  let z=soul();S.history.paths=z.paths;S.history.recall=z.recall;z.paths={};z.recall={};z.room=0
+ }
+ selectChapter(true);prepareStats();save();B=null;music(2)
+ let a=[['Conductor','You again? You used that ticket yesterday.'],['Luna','Yesterday I was trying to call home.'],['Conductor','Your seat was paid for. In full.'],['Luna','With what?'],['Conductor','Tomorrow.']]
+ if(prev)a.push(['Luna',prev.scenes[0]?.alive?'Flint hid a spare key in my bag. It fits the ticket punch.':'The punch leaves the shape of a broken metal hand.'])
+ a.push(['New kid','You sat beside me yesterday. Look, here we are.'],['Luna','The glue on the back of that photo is still wet.'],['Bobo','Start at the school register. I’ll keep the ticket.'])
+ talk(a,boarding,'market')
+}
+function prepareStats(){for(let i=0;i<9;i++){S.stats[i]??=0;if(S.misses16)S.misses16[i]??=0}}
+function boarding(){mode='film';film='market';advance=null;screen('<small>CHAPTER II　 /　 13 – 24</small><h2>The Market of Borrowed Days</h2><p>One ticket. Two passengers. Find the other student at the school.</p>'+act('Gate 13 · New classmates',()=>door(0),'gold')+act('Title',title))}
+function marketEnter(i){
+ S.l=i;S.shield=40;S.steps=0;S.checkpoint=null;let f=F()
+ travel('road',271,212)
+ if(f.met)return
+ f.met=true
+ let r=R(),last=S.scenes[i-1],lines=[...echoReturn()]
+ if(last){
+  lines.push(['Luna',last.endingShot||r.district],['Bobo',D.story[i-1].hook])
+  if(last.a||last.b)lines.push(['Message from '+D.story[i-1][last.a?'a':'b'][1],D.story[i-1][last.a?'a':'b'][2]])
+  if(!last.alive)lines.push(['Luna','No one will be there to let us back through.'])
+ }
+ if(i===11&&route()===2)lines.push(['Abandoned till','The last boat has sailed.'],['Bobo','They got away. Why is that clock still breathing?'])
+ else lines.push([r.name,r.intro],['Luna',r.response],[r.name,r.why])
+ save();talk(lines,map,'market')
+}
+function marketGate(){
+ let f=F(),r=R()
+ if(f.route==null){
+  f.route=route();f.guardianId=marketKeeper();save()
+  return talk([[marketKeeper(),path()[4]],['Luna',path()[5]],['Bobo',path()[0]+'. Follow the jade arrow.']],map,'market')
+ }
+ if(!f.second)return talk([['Bobo',goal()+'. Follow the jade arrow.']])
+ f.gway=[];f.guard=true;f.gx=272;f.gy=72;f.chase=false;save()
+ let lines=[['Luna','Both seals match. '+path()[0]+'.'],[marketKeeper(),r.why]]
+ if(S.l===11)lines=f.route===2?[['Hour Child','You came looking for an old man. I’m everything he took.']]:[['Mother','Sit down. Your soup will get cold.'],['Yearbroker','Look! She remembers me. She picked out every bit of green onion.'],['Mother','Young man, I always pick them out for you.'],['Luna','One bead stops moving on the abacus.']]
+ return talk(lines,map,'market')
+}
+function loneChild(){return S.l===11&&F().route===2}
+function marketKeeper(){return S.l===11&&F().route===2?'Hour Child':R().name}
+function marketPuzzle(k){
+ const f=F(),idx=k==='one'?1:2,p=path(),pool=D.Q[S.l].filter(q=>q.type===(idx===1?2:5)&&!q.tile)
+ const q=pool[(f.route*17+S.l*5+idx)%pool.length]
+ popup('<small>'+p[0]+'</small><h2>'+p[idx]+'</h2>'+promptHTML(q)+'<div class=row>'+mix(q.options).map(v=>act(v,()=>{
+ if(v!==q.accepted[0])return trap21(k);
+ close();f[idx===1?'first':'second']=true;f.evidence=p[idx];save();snd('unlock')
+ talk([['Luna',q.audioAfter],['Bobo',idx===1?'The ink is still warm. Check the '+p[2].toLowerCase()+'.':'Both marks are copies of our ticket. Back to the north gate.']],map)
+ })).join('')+'</div><p id=try2></p>')
+}
+function extra2(){
+ if(F().extra)return
+ const l=S.l,s=F().route===2
+ let lines=l===2?[['Yearbroker','I printed one extra receipt. Which dinner would you take away?'],['Luna','Neither. Show me who paid twice.']]:l===5?[['Nian’s shadow','Six envelopes. Six stolen nights. Ten knots.'],['Bobo','Read the first six gates again. We need seven correct answers.']]:l===8?[['Yearbroker','A compass can find your house. It can’t make somebody wait for you.'],['Luna','Then let me use the phone.']]:s?[['Hour Child','Every six answers I get another year. How many did you take?']]:F().route===0?[['Mother','I don’t remember your birthday. I still know how you like your soup.'],['Luna','Let’s put those memories back where they belong.']]:[['Yearbroker','You can have the years back. Leave me the minute before she forgot.'],['Luna','She gets to decide what to do with that minute.']]
+ talk(lines,()=>fight(l===5?'tide':'varr'),'market')
+}
+function boss2(){return S.l===11?['Mother’s memories','Yearbroker','Hour Child'][F().route??1]:S.l===5?'Midnight knots':'Yearbroker • Projection'}
+function after2(b,m){
+ let f=F(),l=S.l,r=R(),lines=[]
+ if(b.g){
+  f.done=true;f.alive=m;f.guard=false;f.heard=true;f.endingShot=path()[3]
+  if(![2,5,8,11].includes(l))S.passed=Math.max(S.passed,l+13)
+  lines=l===11?[['Luna','The lock on the vault falls open.'],['Bobo','One more signal. Check the light at the end of the hall.']]:[[m?r.name:'Luna',m?r.mercy:r.kill],['Luna',r.end],['Afterimage',f.endingShot]]
+ }else if(b.v||b.t){
+  f.extra=true;S.passed=Math.max(S.passed,l+13)
+  if(l===11){f.resolution=m;f.alive=m
+   lines=f.route===2?[['Hour Child','I can hear the harbor now.'],['Luna','The clocks empty into the water.']]:m?[['Yearbroker',r.mercy],['Mother','What’s your name, young man?'],['Luna','He opens every till. The stolen hours run home.']]:[['Luna',r.kill],['Till','Refund complete. No operator present.']]
+   lines.push(['Luna',r.end])
+  }else lines=[['Luna',f.endingShot],['Bobo',r.hook]]
+ }else if(b.id==='odd'){f.odd=true;lines=[['Bobo','The stamp is free. Check the '+path()[1].toLowerCase()+'.']]}
+ else if(b.id==='patrol'){f.patrol=true;f.chase=false}
+ return lines
+}
+function marketEnding(){
+ S.finished=true;S.passed=24;save();mode='film';film='market';advance=null
+ let f=F()
+ screen('<small>CHAPTER II　 /　 24 OF 24</small><h2>The unopened harbor</h2><p>'+(f.route===2?'The Hour Child’s last second washes up as a paper boat.':f.resolution?'Every calendar turns to a different tomorrow.':'The last refund arrives at an empty counter.')+' The ticket is real this time. Two coordinates recovered. A distress call is coming from a harbor that has never opened.</p>'+act('Export for Chapter III',download,'gold')+act('Return to the hall',()=>{S.finished=false;travel('hall')})+act('Title',title))
+}
+function nineCount(){return Object.keys(soul().learned).filter(k=>k.startsWith('B2L')).length}
+function spiral2(b,j,q){
+ if(b.mini||b.t||b.s||!j||[3,4].includes(q.type))return q
+ S.rotation2??=0;const t=q.type,roll=S.rotation2++%10
+ let pool=roll===1?S.errors.map(e=>lookup[e.id]).filter(x=>x&&x.type===t):roll===4?bell.Q.flat().filter(x=>x.pool==='field'&&x.type===t):[6,8].includes(roll)?D.Q.slice(0,S.l).flat().filter(x=>x.pool==='field'&&x.type===t):[]
+ pool=pool.filter(x=>!b.used16.includes(x.id)&&(!x.listen||(!muted&&voice)))
+ if(!pool.length)return q
+ let a=mix(pool)[0];b.used16.push(a.id);return a
+}
+function marketSky(){
+ panorama21(0,0,320,180);box(0,0,320,180,'#15112d99')
+ const x=236,y=76
+ oval(x,y,57,57,'#47243a');oval(x,y,55,55,'#f9c57d');oval(x,y,53,53,'#142c40')
+ for(let i=0;i<60;i++){let a=i*Math.PI/30;box(x+49*Math.cos(a),y+49*Math.sin(a),i%5?1:3,i%5?1:3,'#ffdf96')}
+ for(let s of [1,6])for(let j=0;j<(s===1?27:42);j++)box(x+j*Math.cos(tick*.004*s),y-j*Math.sin(tick*.004*s),2,2,s===1?'#ffad67':'#73d8cf')
+ for(let i=0;i<9;i++){let a=(tick*.45+i*47)%365-25,b=24+i*15;box(a,b,26,12,'#eed8a6');box(a+2,b+3,20,1,'#814944');box(a+3,b+6,11,1,'#814944');box(a+18,b+6,5,4,'#bb4c32')}
+ sprite(296,2,82,139,74)
+}
+
+
 $('release').onclick=releaseNotes
 $('release').onkeydown=e=>e.stopPropagation()
 
- title();frame()
+ const errands23=[
+ ['Lost library card','新同學說：「我叫張莉。這本書不是我的，是方友朋的。我只是幫他拿。」','Whose name belongs on the loan card?','方友朋','張莉','李大文','The borrower gets the book back. The card has tomorrow’s date on it.'],
+ ['A second pay slip','媽媽以前在銀行工作，現在跟爸爸在電腦公司上班。銀行的信是給以前的同事的。','Where should you deliver Mom’s current pay slip?','電腦公司','銀行','學校','The clerk finds two salaries for the same day. Someone worked that day twice.'],
+ ['A missing basket','青菜和米已經買好了。妹妹說家裡沒有魚，可是還有牛肉。媽媽只要我們買家裡沒有的。','What should go into the basket?','魚','青菜','牛肉','The fishmonger crosses out an extra date on your receipt.'],
+ ['The wrong tray','哥哥要先喝湯再吃麵。妹妹要漢堡。湯和漢堡都已經送到了。','Which dish still needs to leave the kitchen?','麵','湯','漢堡','A bowl goes to the empty seat. A spoon starts moving.'],
+ ['The gardener’s album','春天我拍白花，秋天我拍黃葉。外婆要看秋天的照片，不是春天的。','Which photo should the gardener send?','黃葉','白花','紅花','A dry leaf falls out of the photo. It turns green in your hand.'],
+ ['The last envelope','爸爸說：「紅包先給妹妹，再給哥哥。」妹妹的紅包已經拿走了。哥哥還在等。','Who is waiting for the remaining envelope?','哥哥','妹妹','爸爸','Inside the envelope is a minute that never happened.'],
+ ['Late checkout','他起床以後洗了臉，也刷了牙。早飯還沒吃，校車已經來了。','What did the guest have no time for?','吃早飯','刷牙','洗臉','The hotel wakes him up again. This time he has time for breakfast.'],
+ ['A collar with no name','小狗在院子裡，黑貓在桌子下面。妹妹說白兔才是她的寵物，牠在沙發後面。','Where is the pet that belongs to the little sister?','沙發後面','桌子下面','院子裡','The rabbit has been guarding a little brass key.'],
+ ['Compass repair','教室在校門口的北方。足球場在教室的東方。你已經從校門口走到教室了。','Which way now to reach the field?','東方','北方','西方','A second needle on the compass points toward yesterday.'],
+ ['A forwarding address','阿姨本來住在紐約，去年搬到法國。下個月才要去臺灣旅行。信要寄到她現在住的地方。','Where should the clerk forward the letter?','法國','紐約','臺灣','The stamp shows a harbour where no ship has arrived yet.'],
+ ['Closing time','早上看了猴子，下午看了長頸鹿。妹妹最想看的企鵝今天沒有出來。她說下次一定要先去找牠們。','Which animals should go first on the next visit?','企鵝','猴子','長頸鹿','The keeper tears up a ticket for a day the zoo never opened.'],
+ ['One minute left','外婆在電腦上看得到我，卻聽不到我說話。我說可以寫信，可是外婆說她現在就想聽我的聲音。','Which action meets Grandma’s request immediately?','打電話','寫信','傳照片','The clock stops. For one whole minute, nobody asks her to hurry.']
+]
+function errand23(){
+ let f=F(),[name,prompt,h,a,b,c,end]=errands23[S.l]
+ if(f.errandDone)return task24()
+ popup('<small>District request</small><h2>'+name+'</h2><div class=q>'+esc(prompt)+'</div><p>'+h+'</p><div class=row>'+mix([a,b,c]).map(v=>act(v,()=>{
+ if(f.errandDone)return
+ close()
+ if(v!==a){snd('wrong');return talk([['Bobo','Check the details again. The original plan may have changed.']],map)}
+ f.errandDone=true;S.coin+=6;save();snd('unlock');talk([['Bobo',end],['Luna','Request complete • +6 文. Talk to me again for a delivery.']],map)
+ })).join('')+'</div>')
+}
+title();frame()
 
 
 
+
+function trap21(k){
+ close();snd('wrong');(F().traps??={})[k]=true;save();fight('mimic');B.source=k
+}
+function loot21(){
+ let f=F();if(f.loot)return
+ let q=lookup[f.lock21]||drawCard('field',0);f.lock21=q.id;save()
+ popup('<small>LOCKED CHEST • One mistake wakes the mimic</small>'+promptHTML(q)+'<div class=row>'+mix(q.options).map(o=>act(esc(o),()=>{if(o!==q.accepted[0])return trap21('loot');close();give21()})).join('')+'</div>')
+}
+function give21(){
+ let f=F(),j=1+S.l%2*2;if(f.loot)return map()
+ f.loot=true;S.bag[j]++;snd('unlock');save();talk([['Bobo',items[j]+' found. Esc opens your bag.']],map)
+}
+const jobs25=[{"title":"新朋友","loc":"校門口","info":"你好！我叫小文。你叫什麼名字？","goal":"先跟他打招呼，再說自己的名字。","labels":["打招呼","自我介紹"],"options":[["你好","他好","再見"],["我叫小安","他叫小安","你叫小安"]],"why":"你好 → 我叫小安。用「我」介紹自己。","en":"Greet the new student, then introduce yourself."},{"title":"全家福","loc":"照片背面","info":"我有一個哥哥、一個妹妹。媽媽和爸爸都是老師。","goal":"先找比我大的兄弟，再算家裡有幾個人。","labels":["家人","人數"],"options":[["哥哥","弟弟","妹妹"],["五個人","四個人","三個人"]],"why":"爸爸、媽媽、哥哥、妹妹和我，一共五個人。","en":"Pick the older sibling and count everyone including the writer."},{"title":"教室點名","loc":"三班","info":"男生六個／女生五個／今天兩個男生沒來。","goal":"幫老師算今天來了多少人。","labels":["男生","全班到的人"],"options":[["四個","六個","三個"],["九個","十一個","八個"]],"why":"六個男生只來四個，再加五個女生。","en":"Count the boys present, then everyone present."},{"title":"早飯訂單","loc":"早餐店","info":"哥哥要吃麵包、喝牛奶。妹妹和哥哥吃一樣的東西，可是想喝果汁。","goal":"請幫妹妹準備早飯。","labels":["吃的","喝的"],"options":[["麵包","蘋果","蛋"],["果汁","牛奶","水"]],"why":"妹妹跟哥哥吃一樣的麵包，喝的不一樣。","en":"Pack the younger sister’s food and drink."},{"title":"天氣日記","loc":"星期五","info":"昨天很冷。今天比昨天熱一點，可是還是有一點冷。我不想喝冰的。","goal":"選今天的天氣和飲料。","labels":["天氣","飲料"],"options":[["有一點冷","太熱了","很熱"],["熱牛奶","冰牛奶","冰果汁"]],"why":"今天還是有一點冷，說話的人不要冰的。","en":"Match today’s weather and the drink."},{"title":"生日送件","loc":"禮物店","info":"姊姊三月八號生日，弟弟三月十號生日。弟弟要漫畫。","goal":"送給弟弟的禮物要早一天到。","labels":["送到的日子","禮物"],"options":[["三月九號","三月七號","三月十號"],["漫畫","玩具","蛋糕"]],"why":"三月十號的前一天是三月九號。","en":"Deliver the younger brother’s gift a day early."},{"title":"雪人畫室","loc":"老師的話","info":"頭要比身體小，鼻子要很大。眼睛不要畫得太大。","goal":"先選頭，再選鼻子。","labels":["頭","鼻子"],"options":[["小頭","大頭","不畫頭"],["大鼻子","小鼻子","不畫鼻子"]],"why":"頭小、鼻子大，眼睛也不要太大。","en":"Choose the head and the nose for the drawing."},{"title":"放學安排","loc":"活動室","info":"跑步在唱歌以前。跳舞要等唱完歌才開始。","goal":"排好三個活動。","labels":["第一個","第二個","第三個"],"options":[["跑步","唱歌","跳舞"],["唱歌","跑步","跳舞"],["跳舞","唱歌","跑步"]],"why":"先跑步，再唱歌，最後跳舞。","en":"Put the three activities in order."},{"title":"找書","loc":"房間留言","info":"哥哥的書在桌子上。我的書不在桌子上，在沙發下面。看完請放到桌子後面。","goal":"借我的書，再把它放好。","labels":["去哪裡拿","放回哪裡"],"options":[["沙發下面","桌子上面","桌子後面"],["桌子後面","沙發下面","桌子下面"]],"why":"沙發下面拿，桌子後面放。","en":"Find the writer’s book and return it as requested."},{"title":"照片排隊","loc":"照相館","info":"媽媽站在爸爸的左邊，奶奶在爸爸的右邊。只有這三個人。","goal":"從照片左邊排到右邊。","labels":["左邊","中間","右邊"],"options":[["媽媽","奶奶","爸爸"],["爸爸","奶奶","媽媽"],["奶奶","媽媽","爸爸"]],"why":"爸爸在媽媽和奶奶中間。","en":"Arrange the photo from left to right."},{"title":"上學路線","loc":"校車站","info":"今天早上校車不來，爸爸要開車送我。下課以後校車會來接我。","goal":"選今天去學校和回家的方法。","labels":["去學校","回家"],"options":[["坐爸爸的車","坐校車","走路"],["坐校車","走路","坐爸爸的車"]],"why":"只有早上的校車不來。","en":"Plan the morning and return trips."},{"title":"接電話","loc":"家裡的電話","info":"我是王老師。請告訴媽媽，我今天下午不在家。請她晚上打我的手機。","goal":"幫媽媽記下回電話的時間和方法。","labels":["時間","電話"],"options":[["晚上","下午","早上"],["手機","家裡的電話","學校的電話"]],"why":"王老師要媽媽晚上打手機。","en":"Note when and how Mom should call back."},{"title":"社團櫃台","loc":"報名表","info":"星期二有游泳和打球，星期四有畫圖。我要星期二上課，不會游泳，也不想學游泳。","goal":"幫我選好社團，再把上課日寫上去。","labels":["社團","上課日"],"options":[["打球","游泳","畫圖"],["星期二","星期三","星期四"]],"why":"星期二只有兩項活動，去掉游泳就只剩打球。","en":"Choose the club and the day."},{"title":"公司送件","loc":"今天的留言","info":"媽媽上午在銀行，下午在學校。哥哥在電腦公司上班。上午先把書給媽媽，再去找哥哥拿手機。","goal":"按順序去兩個地方。","labels":["送書","拿手機"],"options":[["銀行","學校","電腦公司"],["電腦公司","銀行","學校"]],"why":"上午的媽媽在銀行，哥哥在電腦公司。","en":"Deliver the book in the morning, then collect the phone."},{"title":"市場找錢","loc":"價目表","info":"牛肉六十元／米四十元／青菜十元。客人拿一百元買一包米和兩包青菜。","goal":"算出一共多少錢，還要找多少錢。","labels":["一共","找錢"],"options":[["六十元","五十元","八十元"],["四十元","五十元","二十元"]],"why":"四十加二十是六十。一百減六十是四十。","en":"Choose the total and the change."},{"title":"午餐出菜","loc":"三號桌","info":"我不吃牛肉，不喝果汁。請先給我湯，吃完麵才要吃玉米。","goal":"照客人的話送餐。","labels":["第一樣","第二樣","第三樣"],"options":[["湯","果汁","麵"],["麵","牛肉","玉米"],["玉米","麵","湯"]],"why":"先喝湯，接著吃麵，最後吃玉米。","en":"Serve the three items in the requested order."},{"title":"四季花園","loc":"開放時間","info":"春天看白花，秋天看黃葉。星期三休息，星期四和星期五開放。","goal":"我要畫黃葉，星期五有課不能來。","labels":["季節","日期"],"options":[["秋天","春天","夏天"],["星期四","星期三","星期五"]],"why":"黃葉在秋天，星期三休息，星期五有課。","en":"Pick the season and the only available day."},{"title":"拜年送禮","loc":"新年禮單","info":"外公不要糖果，要年糕。阿姨家已經有年糕了，她想要巧克力。哥哥說要先去阿姨家。","goal":"先選第一站，再選要帶去兩家的東西。","labels":["第一站","第一份","第二份"],"options":[["阿姨家","外公家","哥哥家"],["巧克力","年糕","糖果"],["年糕","糖果","巧克力"]],"why":"先拿巧克力給阿姨，再把年糕送給外公。","en":"Choose the first stop and both gifts in delivery order."},{"title":"晚間提醒","loc":"八點半","info":"我已經洗過澡，剛吃完水果。媽媽說要先刷牙才能看書，九點要關燈。","goal":"把還沒做的事排好。","labels":["第一件","第二件","第三件"],"options":[["刷牙","洗澡","看書"],["看書","刷牙","關燈"],["關燈","洗澡","刷牙"]],"why":"洗澡已經做過了。先刷牙，最後關燈。","en":"Order the three remaining tasks."},{"title":"寵物中心","loc":"領回通知","info":"黑貓在教室，白兔在院子。小狗已經回家了。今天只可以下午來。","goal":"弟弟的動物有兩隻長耳朵，身體是白色的。","labels":["動物","地點","時間"],"options":[["白兔","黑貓","小狗"],["院子","教室","家裡"],["下午","上午","晚上"]],"why":"兩隻長耳朵的白兔在院子裡，下午才可以來。","en":"Identify the pet, location and collection time."},{"title":"校園帶路","loc":"校門口","info":"圖書館在校門口的西邊。足球場在圖書館的北邊，教室在足球場的東邊。","goal":"我在校門口，要先還書，再去打球，最後去教室。","labels":["第一段","第二段","第三段"],"options":[["往西","往東","往北"],["往北","往南","往西"],["往東","往西","往南"]],"why":"從校門口往西還書，往北打球，再往東上課。","en":"Guide the visitor along three legs of the route."},{"title":"機場車票","loc":"車站時刻表","info":"七點十分出發，八點二十分到。八點出發，九點到。八點半出發，九點半到。","goal":"我九點十分要到機場，想搭最晚來得及的車。","labels":["出發","到達"],"options":[["八點","七點十分","八點半"],["九點","八點二十分","九點半"]],"why":"九點半太晚，九點到的車比第一班晚出發。","en":"Pick the latest possible service and its arrival time."},{"title":"動物園路線","loc":"餵食時間","info":"大象十點吃東西。企鵝十一點吃魚。猴子下午兩點才出來。今天熊貓不出來。","goal":"我們九點半到，十二點離開。請按時間選兩個看得到的活動。","labels":["先看","再看"],"options":[["大象","猴子","企鵝"],["企鵝","熊貓","猴子"]],"why":"十點看大象，十一點看企鵝。猴子下午才出來。","en":"Choose two activities you can see before noon, in order."},{"title":"家庭聯絡站","loc":"晚上八點","info":"外婆手機只能接電話，不能看照片。媽媽的手機可以看照片，明天會去外婆家。外婆九點就要睡覺。","goal":"先讓外婆今晚聽到我的聲音，明天再讓她看到照片。","labels":["今晚做什麼","照片給誰","哪天給外婆看"],"options":[["打電話","寄信","傳照片"],["媽媽","外婆","哥哥"],["明天","今天","後天"]],"why":"今晚打給外婆，照片傳給媽媽，請她明天拿給外婆看。","en":"Choose how to talk now and how to get the photo to Grandma."}]
+function words25(q){
+ if(q.words25)return q.words25
+ return []
+}
+function weight25(q){
+ let gaps=0,known=0
+ for(let w of words25(q)){
+  const row=S.log23?.words?.[w]
+  if(row?.run>=2)known++
+  else if(row&&(row.wrong||row.help))gaps++
+ }
+ return Math.min(3,gaps)*2-Math.min(3,known)*.5
+}
+function choose25(items,queue,skill){
+ let list=items.filter(v=>!queue.includes(v.id))
+ if(!list.length)list=items
+ if(!list.length)throw Error('Empty lesson pool')
+ let level=level21(skill)
+ let score=v=>{let d=weight25(v);return level===0?Math.abs(d):level===1?Math.abs(d-1):Math.abs(d-3)}
+ return mix(list).sort((a,b)=>score(a)-score(b))[0]
+}
+function guide25(q){
+ if(!q.zh25)return esc(q.h)
+ let gate=Number(q.lessonId.slice(-2))+(q.lessonId.startsWith('B2')?12:0)
+ const primary='<strong lang="zh-Hant">'+esc(q.zh25)+'</strong>'
+ if(gate<7)return primary+' <small>'+esc(q.h)+'</small>'
+ return primary+'<details class="help23 en25"><summary>English help · assisted</summary>'+esc(q.h)+'</details>'
+}
+function board25(){
+ const id=S.l+(market?12:0),d=jobs25[id],f=F()
+ let answers=[],retry=false
+ const paint=()=>{
+  const j=answers.length,done=j===d.labels.length
+  const art=['school','home','town','trip'][Math.floor(id/6)]+'23'
+  const col=[3,4,2,0,4,0,0,3,2,5,3,1,2,0,2,0,0,3,5,2,1,0,4,1][id]
+  let pic='<span aria-hidden="true" class="stamp25" style="background-image:url(pictures/'+art+'.png);background-position:'+20*col+'% '+20*(id%6)+'%"></span>'
+  let note=d.info.split('／').map(s=>'<div>'+esc(s)+'</div>').join('')
+  if(id===21)note='<table><thead><tr><th>出發</th><th>到達</th></tr></thead><tbody>'+[['七點十分','八點二十分'],['八點','九點'],['八點半','九點半']].map(t=>'<tr><td>'+t[0]+'</td><td>'+t[1]+'</td></tr>').join('')+'</tbody></table>'
+  if(id===14)note='<div class="bill25"><span>牛肉　60 元</span><span>米　40 元</span><span>青菜　10 元</span></div><div>客人拿一百元買一包米和兩包青菜。</div>'
+  if(id===20)note='<div class="compass25">↑ 北　　東 →　　↓ 南　　← 西</div>'+note
+  let trail=d.labels.map((s,k)=>'<div class="'+(j===k?'active25':'')+'"><small>'+(k+1)+' · '+esc(s)+'</small><br>'+esc(answers[k]||'…')+'</div>').join('')
+  let head='<small>POST OFFICE　'+(id+1)+' / 24　·　'+esc(d.loc)+'</small><h2>'+esc(d.title)+'</h2><div class="letter25">'+pic+'<section>'+note+'</section></div><p class="q">'+esc(d.goal)+'</p><details><summary>English instructions</summary>'+esc(d.en)+'</details><div class="trail25">'+trail+'</div>'
+  if(done){
+   let paid=!f.job25
+   if(paid){f.job25=true;S.coin+=5;save();snd('unlock')}
+   popup(head+'<p class=jade>'+esc(d.why)+'</p><small>'+(paid?'Delivered · +5 文':'Already delivered · Practice complete')+'</small>'+act('Done',close,'gold right'))
+   return
+  }
+  let buttons25=mix(d.options[j]).map(v=>act(esc(v),()=>{
+   if(answers.length!==j)return
+   retry=v!==d.options[j][0]
+   if(!retry)answers.push(v)
+   snd(retry?'wrong':'correct');paint()
+  })).join('')
+  popup(head+(retry?'<p class=red>Check the note and try this step again. No hearts lost.</p>':'')+'<div class="opts">'+buttons25+'</div>')
+ }
+ paint()
+}
+const strands24=['Vocabulary','Grammar','Reading','Listening','Character recognition']
+function strand24(q){
+ if(q.listen||q.clips||q.type===6)return 3
+ if(q.type===4||q.type===7)return 2
+ if([1,5,8].includes(q.type))return 1
+ if(q.type===3||q.type===0&&q.options.some(x=>/[一-鿿]/.test(x)))return 4
+ return 0
+}
+function level21(k=2){
+ let scores=S.skills24?.[k]||[]
+ if(scores.length<4)return 1
+ let rate=scores.reduce((x,y)=>x+y,0)/scores.length
+ return rate>=.8?2:rate<.55?0:1
+}
+function record24(q,ok,help){
+ if(!Number.isInteger(q.type))return
+ let d=S.skills24??={},a=d[strand24(q)]??=[]
+ a.push(ok?(help?.5:1):0);if(a.length>12)a.shift()
+}
+function report24(){
+ return '<h3>Recent performance</h3><p>Last 12 attempts per skill • independent 1, assisted ½, missed 0. Four attempts set a level. Recent word errors and sentence patterns also guide selection. Character recognition includes picture matching.</p>'+strands24.map((s,k)=>{
+ let a=S.skills24?.[k]||[]
+ return '<div class="strand24"><b>'+s+'</b><span>'+a.length+' attempts</span><strong>'+(a.length<4?'Collecting examples':Math.round(100*a.reduce((x,y)=>x+y,0)/a.length)+'% · '+['Guided','Standard','Stretch'][level21(k)])+'</strong></div>'
+ }).join('')
+}
+function scale24(q,k,list){
+ if(q.level24!=null)return q.level24
+ if(!q.id)return 1
+ let rows=list.filter(x=>x.type===q.type&&x.pool===q.pool&&x.kind===q.kind&&!!x.tile===!!q.tile)
+ if(rows.length<4)return 1
+ const size=x=>(x.load25??0)+(x.tile?x.options.length*.4:0)+weight25(x)
+ let sizes=rows.map(size).sort((a,b)=>a-b)
+ return size(q)<sizes[Math.floor(sizes.length/3)]?0:size(q)>sizes[Math.floor(2*sizes.length/3)]?2:1
+}
+function task24(){
+ const f=F(),q=D.Q[S.l].find(x=>x.sheet)
+ if(f.notice24)return talk([['Bobo','The notice is back in place. The courier left a thank-you note.']],map)
+ const display=(retry=false)=>popup('<small>COURIER • '+esc(errands23[S.l][0])+'</small><h2>'+esc(q.sheet)+'</h2><div class="sheet24 q">'+q.parts.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div><p>'+esc(q.h)+'</p>'+(retry?'<p class=red>Read both notes again. You can retry without losing a heart.</p>':'')+'<div class="row">'+mix(q.options).map(v=>act(v,()=>{
+  if(f.notice24)return
+  if(v!==q.accepted[0]){snd('wrong');return display(true)}
+  f.notice24=true;S.coin+=5;save();close();snd('unlock');talk([['Bobo',q.explanation],['Luna','Delivered • +5 文']],map)
+ })).join('')+'</div>'+act('Leave',close,'slim'))
+ display()
+}
+function pick21(b,q,j){
+ if(b.echo16||b.id==='focus23'||b.id==='sela')return q
+ if(b.s||b.t||b.memory!=null||b.id==='demo'||b.builder)return q
+ let list=D.Q[S.l],rank=q.type===4||b.id==='reader'?(b.rank21??=level21()):level21(strand24(q)),fresh=b.used21??=[]
+ let history=(S.decks23??={})[L().id]??=[]
+ function book(items){
+  if(!items.length)return q
+  let key=v=>v.topic||v.id
+  let choice=mix(items).sort((a,z)=>history.lastIndexOf(key(a))-history.lastIndexOf(key(z))||Math.abs(weight25(a)-rank)-Math.abs(weight25(z)-rank))[0]
+  let tag=key(choice);if(history.includes(tag))history.splice(history.indexOf(tag),1)
+  history.push(tag);if(history.length>90)history.shift()
+  fresh.push(choice.id);return choice
+ }
+ if(q.type===5&&q.pool==='field'&&b.id!=='reader'&&list.includes(q)){
+  let all=list.filter(v=>v.type===5&&v.pool==='field'&&v.level24===rank)
+  if(all.length){
+   let key='g25:'+L().id+':'+rank,queue=(S.grammar25??={})[key]??=[]
+   if(all.every(v=>queue.includes(v.id)))queue.length=0
+   let unseen=all.filter(v=>!queue.includes(v.id))
+   let variety=unseen.filter(v=>!fresh.slice(-2).some(id=>lookup[id]?.family===v.family))
+   let hit=choose25(variety.length?variety:unseen,queue,1)
+   queue.push(hit.id);fresh.push(hit.id);return hit
+  }
+ }
+ if(q.type===4||b.id==='reader'){
+  let turn=fresh.filter(id=>lookup[id]?.type===4).length
+  let rows=list.filter(v=>v.type===4&&v.pool==='field')
+  let profiles=rows.filter(v=>v.kind==='profiles'&&v.rank===rank)
+  let special=rows.filter(v=>v.kind==='case'&&v.rank===(rank===2?2:1)||v.kind==='letter'&&rank>0)
+  let orders=rows.filter(v=>v.kind==='order'&&(rank>0||v.topic!=='clock'))
+  if(turn%5===2){
+   let sheet=rows.filter(v=>v.sheet&&!history.slice(-18).includes(v.id)&&(!v.extended||rank===2))
+   if(rank===2&&sheet.some(v=>v.extended))sheet=sheet.filter(v=>v.extended)
+   if(sheet.length)return book(sheet)
+  }
+  if(turn%5===4&&market){
+   let letters=rows.filter(v=>v.kind==='notes'&&!history.slice(-18).includes(v.id))
+   if(letters.length&&(rank<2||!history.slice(-9).some(t=>String(t).startsWith('N21-'))))return book(letters)
+  }
+  if(turn%5===1&&orders.length&&!orders.every(v=>history.slice(-18).includes(v.topic)))return book(orders.filter(v=>!history.slice(-18).includes(v.topic)))
+  if(turn%5===3&&special.some(v=>!history.slice(-18).includes(v.topic||v.id)))return book(special)
+  if(turn%5===4&&!market){
+   let bank=rows.filter(v=>v.legacy&&!v.tile).sort((a,z)=>a.prompt.length-z.prompt.length)
+   let step=Math.ceil(bank.length/3)
+   if(bank.length>=9)return book(bank.slice(rank*step,(rank+1)*step))
+  }
+  return book(profiles)
+ }
+ if(q.id&&q.pool==='field'&&list.includes(q)&&[0,1,2,5,6,7,8].includes(q.type)&&!b.mini){
+  const skill=strand24(q),wanted=level21(skill)
+  const rows=list.filter(v=>v.pool===q.pool&&v.type===q.type&&v.kind===q.kind&&!!v.tile===!!q.tile&&strand24(v)===skill&&!fresh.includes(v.id))
+  if(rows.length>=3){
+   let tier=rows.filter(v=>scale24(v,skill,list)===wanted)
+   if(q.type===5&&market||S.skills24?.[skill]?.length>=4)return book(tier.length>=2?tier:rows)
+  }
+ }
+ if(q.type===3){
+  let k=fresh.filter(id=>lookup[id]?.type===3).length
+  let pics=list.filter(v=>v.type===3&&v.pool==='field')
+  if(k%5===1&&market){
+   let clip=pics.filter(v=>v.kind==='pairAudio')
+   if(clip.length>=4||clip.length&&!clip.every(v=>history.includes(v.id))){
+    let graded=clip.slice().sort((x,y)=>x.prompt.length-y.prompt.length),t=level21(3)
+    return book(graded.length>=9?graded.slice(Math.floor(t*graded.length/3),Math.floor((t+1)*graded.length/3)):graded)
+   }
+  }
+  if(k%5===2&&(!market||rank===0)){let short=pics.filter(v=>market?v.kind==='illustration':v.picture&&!v.panels);if(short.length>=3)return book(short)}
+  return book(pics.filter(v=>v.story23))
+ }
+ return q
+}
+function word23(q){
+ if(![0,2].includes(q.type))return ''
+ let a=q.accepted[0]
+ let options=[q.focus,a,q.family,q.prompt]
+ return options.find(w=>w&&/^[一-鿿]+$/.test(w)&&D.lex[w])||''
+}
+function log23(q,ok,hint){
+ if(!q.id)return
+ let log=S.log23??={words:{},gates:{}}
+ let key=q.lessonId||L().id,skill=q.kind==='order'?'Sequence':q.story23?'Scenes':q.clips?'Listening pairs':types[q.type]
+ let gate=log.gates[key]??={}
+ let hit=row=>{row.n++;if(!ok)row.wrong++;else if(hint)row.help++;else row.clean++}
+ let blank=()=>({n:0,wrong:0,help:0,clean:0})
+ hit(gate[skill]??=blank())
+ let w=word23(q)
+ if(!w)return
+ let row=log.words[w]??={...blank(),run:0}
+ hit(row);row.run=ok&&!hint?row.run+1:0;row.lesson=key
+ let words=S.words21??={};delete words[w];words[w]=!!(ok&&!hint)
+ if(Object.keys(words).length>80)delete words[Object.keys(words)[0]]
+}
+function record21(b,q,ok){
+ if(b.s)return
+ log23(q,ok,b.hint);record24(q,ok,b.hint)
+ if(![0,2,3,4,6].includes(q.type))return
+ let hist=S.skill21??=[];hist.push(ok?(b.hint?.5:1):0);if(hist.length>12)hist.shift()
+}
+function teacher23(){
+ let log=S.log23||{words:{},gates:{}}
+ let rows=Object.entries(log.words).sort(([,a],[,b])=>a.run-b.run||b.wrong-a.wrong)
+ let weak=rows.filter(([,r])=>r.run<2&&(r.wrong||r.help))
+ let scores=Object.entries(log.gates).flatMap(([l,obj])=>Object.entries(obj).map(([s,r])=>[l,s,r])).sort((a,b)=>a[2].clean/a[2].n-b[2].clean/b[2].n)
+ function export23(){
+  let data=[['Gate','Word or skill','Attempts','Independent','With help','Misses','Current independent streak'],...rows.map(([w,r])=>[r.lesson,w,r.n,r.clean,r.help,r.wrong,r.run]),...scores.map(([l,s,r])=>[l,s,r.n,r.clean,r.help,r.wrong,''])]
+  let link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob(['\ufeff'+data.map(row=>row.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+  link.download='Starling-progress.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+ }
+ popup('<small>TEACHER • THIS SAVE ONLY</small><h2>Learning report</h2>'+report24()+'<p>'+rows.length+' words practised · '+weak.length+' for review. Includes answers since v2.3.0. Two consecutive independent answers clear a review flag.</p>'+act('Export CSV',export23,'gold')+(weak.length?act('Practise flagged words',()=>{close();fight('focus23')},'jade'):'')+'<h3>Words to revisit</h3>'+weak.map(([w,r])=>'<div>'+act('♪ '+esc(w),()=>say(w),'slim')+' '+esc(D.lex[w]?.[2])+' · '+r.wrong+' missed · '+r.help+' assisted</div>').join('')+'<h3>Independent answers</h3>'+scores.map(([l,s,r])=>'<div class=panel>'+esc(l)+' · '+esc(s)+'　'+r.clean+' / '+r.n+'　'+r.help+' assisted</div>').join(''))
+}
+function focus23(b){
+ let flags=Object.entries(S.log23.words).filter(([,r])=>r.run<2&&(r.wrong||r.help)).map(([w])=>w)
+ let all=bell.Q.concat(market?Market.Q:[]).flat().filter(v=>v.type===0&&flags.includes(word23(v)))
+ if(!all.length)all=bell.Q.concat(market?Market.Q:[]).flat().filter(v=>flags.includes(word23(v)))
+ let used=b.focusUsed??=[]
+ let hit=mix(all).sort((a,z)=>used.lastIndexOf(word23(a))-used.lastIndexOf(word23(z)))[0]
+ if(!hit)return drawCard('field',0)
+ used.push(word23(hit));return hit
+}
+function panels21(q){
+ return '<div class="choices21 '+(q.story23?'grid23':'')+'">'+q.panels.map((p,i)=>{let v='ABCD'[i],html='<b>'+v+'</b>'+p;return B?.q===q&&!B.submitted&&!modal.open?act(html,()=>answer(v),'scene21'):'<div class="scene21">'+html+'</div>'}).join('')+'</div>'
+}
+function match231(q,v){
+ if(q.kind!=='profiles'||q.rank!==2||!q.targets)return esc(v)
+ return v.split('　').map(row=>{let [name,value]=row.split('：');return '<span class="match231"><b>'+esc(name)+'</b>　'+esc(value)+'</span>'}).join('')
+}
+function line231(q,p){
+ let j=p.indexOf('：')
+ if(q.kind!=='profiles'||q.rank!==2||!q.targets?.includes(p.slice(0,j)))return esc(p)
+ return '<b class="target231">'+esc(p.slice(0,j))+'</b>'+esc(p.slice(j))
+}
+function reading21(q){
+ let tag=q.sheet?'Notice • '+esc(q.sheet):q.kind==='notes'?'Messages':'Reading'
+ return '<small>'+tag+' · '+['Guided','Standard','Stretch'][B?.rank21??level21()]+'</small><div class=row><div>'+guide25(q)+'</div>'+act('♪ Device voice',()=>say(q.prompt),'slim')+'</div><div class="q read21 '+(q.sheet?'sheet24':'')+'">'+q.parts.map((p,i)=>'<span><i>'+(i+1)+'</i>'+line231(q,p)+'</span>').join('')+'</div>'+help23(q)
+}
+
+function go21(){
+ let sample=Object.values(S.words21||{}).slice(-24)
+ popup('<small>READING ROOM · '+['Guided','Standard','Stretch'][level21()]+'</small><h2>Practice</h2>'+(sample.length?'<p>Recent vocabulary • '+sample.filter(Boolean).length+' / '+sample.length+' distinct words correct without help.</p>':'')+'<p>Reading and picture practice track your progress separately. Check the district notice during reading practice. Open Word help when you need it.</p>'+act('Read • 5 cards',()=>{close();fight('reader')},'gold')+act('Pictures • 5 cards',()=>{close();fight('gallery')},'jade'))
+}
+function play21(q){
+ if(!q.clips)return say(q.listen)
+ hush15();if(!voice||muted||window.QA)return
+ let run=voiceRun15
+ function next(i){
+ if(run!==voiceRun15||muted||!voice||!q.clips[i])return
+ let a=fx=new Audio('market/'+Market.sound[q.clips[i]]+'.wav')
+ a.onended=()=>{if(fx===a)next(i+1)}
+ a.play().catch(()=>{if(run===voiceRun15&&$('transcript'))$('transcript').parentElement.open=true})
+ }
+ next(0)
+}
+
+function help23(q){
+ if(!q.gloss?.length)return ''
+ return '<details class=help23><summary>Word help • counts as assisted</summary>'+q.gloss.map(([a,b])=>esc(a+' · '+b)).join('　')+'</details>'
+}
+document.addEventListener('toggle',e=>{
+ if(e.target.matches?.('details.help23, details.transcript23')&&e.target.open&&ui.contains(e.target)&&mode==='fight'&&B&&!B.submitted)B.hint=true
+},true)

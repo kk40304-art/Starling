@@ -1,3 +1,13 @@
+Starling 2.5.1 • 471 revised cards. Extract all files and open index.html. Use the title version for release notes.
+Post Office • In any hall or Journal, complete a local delivery for 5 文. Replays are free. Open English help when needed.
+Starling 2.5.1 • Choose one answer, review the explanation, then press Next.
+Starling 2.3.1 • Extract everything before opening index.html. Named reading answers and transparent Chapter II landmarks.
+Starling 2.3.0 • Extract the entire folder and open index.html. Use Journal > Learning report on the map. The report is local to the save. The practice room is in each hall. Device voice depends on installed speech support.
+2.2.0 • Chapter II has new tile streets and footbridges. Approach a building from below and press E. Existing 2.1.0 saves are supported.
+2.3.0 · Both chapters — Pictures & Reading in each hall. Chapter II has new maps and enemies. A missed chest wakes Vaultjaw. Long texts use a Mandarin voice on your device.
+STARLING • Chapters I + II • 2.3.0 • Student
+Open index.html after extraction. Use Continue or Import save. Exit the final hall in Chapter I and board. Market start creates a fresh Chapter II profile and replaces the active save after confirmation. Use Journal > Export first. Ask Yao for your lesson code. At the school, inspect the north gate and follow the jade marker. Find listening and dialogue in the tea room, sentence repair in the house. Use Play Mandarin for offline listening. Other lines may require a system Chinese voice.
+
 STARLING    /    The 84th Name    •    Chapter I    /    Playtest 1.6.3 • Student
 
 1.6.3 • Click the version on the title screen for updates. Click the Milestone in each hall for two Mandarin examples, audio, a speaking prompt and a link to Review.
