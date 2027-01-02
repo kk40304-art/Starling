@@ -1,4 +1,4 @@
-const CACHE='mandarin-music-learning-v2.1.0', STATIC=/\/(index\.html|course-data\.js|voice-\d+\.js|pictures\.js|music\.js|game\.js|manifest\.webmanifest|icon-(192|512)\.png)$/;
+const CACHE='mandarin-music-learning-v2.2.2', STATIC=/\/(index\.html|course-data\.js|voice-\d+\.js|pictures\.js|music\.js|game\.js|manifest\.webmanifest|icon-(192|512)\.png)$/;
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('mandarin-music-learning-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{
